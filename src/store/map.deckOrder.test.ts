@@ -21,11 +21,20 @@ const emptyCollection = { type: "FeatureCollection" as const, features: [] };
 function createFakeMap() {
     const styleLayers = new Set<string>();
     const sources = new Set<string>();
+    const listeners = new Map<string, () => void>();
+    let zoom = 16;
     return {
         styleLayers,
+        on: vi.fn((event: string, listener: () => void) => listeners.set(event, listener)),
+        getZoom: () => zoom,
+        zoomTo: (next: number) => {
+            zoom = next;
+            listeners.get("zoom")?.();
+        },
         addControl: vi.fn(),
         addSource: vi.fn((id: string) => sources.add(id)),
         getSource: vi.fn((id: string) => (sources.has(id) ? {} : undefined)),
+        removeSource: vi.fn((id: string) => sources.delete(id)),
         addLayer: vi.fn((layer: { id: string }) => styleLayers.add(layer.id)),
         getLayer: vi.fn((id: string) => (styleLayers.has(id) ? { id } : undefined)),
         removeLayer: vi.fn((id: string) => styleLayers.delete(id)),
@@ -73,6 +82,40 @@ describe("deck.gl layer ordering", () => {
 
         await mapStore.deleteMapLayer("buildings");
         expect(deckLayers(mapStore)).toEqual([["parcels", undefined]]);
+    });
+
+    test("shows a tileset's credit while the tileset is on the map", async () => {
+        const mapStore = useMapStore();
+        mapStore.map = map;
+        mapStore.addDeckTilesetLayer({
+            identifier: "lod2",
+            tilesetUrl: "https://tiles.example.test/lod2.json",
+            attribution: "© GeoBasis-DE / BKG",
+        });
+
+        expect(map.addSource).toHaveBeenCalledWith("lod2:attribution", expect.objectContaining({
+            type: "geojson",
+            attribution: "© GeoBasis-DE / BKG",
+        }));
+        expect(map.getLayer("lod2:attribution")).toBeDefined();
+
+        await mapStore.deleteMapLayer("lod2");
+        expect(map.getLayer("lod2:attribution")).toBeUndefined();
+        expect(map.getSource("lod2:attribution")).toBeUndefined();
+    });
+
+    test("loads a tileset with a minimum zoom only from that zoom on", () => {
+        const mapStore = useMapStore();
+        mapStore.map = map;
+        map.zoomTo(12);
+        mapStore.addDeckTilesetLayer({ identifier: "lod2", tilesetUrl: "https://tiles.example.test/lod2.json", minZoom: 14 });
+
+        expect(deckLayers(mapStore)).toEqual([]);
+        expect(mapStore.layersOnMap.map(({ id }) => id)).toEqual(["lod2"]);
+        map.zoomTo(14);
+        expect(deckLayers(mapStore)).toEqual([["lod2", undefined]]);
+        map.zoomTo(13.9);
+        expect(deckLayers(mapStore)).toEqual([]);
     });
 
     test("keeps 3D tilesets above all 2D layers", async () => {

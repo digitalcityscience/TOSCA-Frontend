@@ -96,11 +96,11 @@
       "geosimulations": "Simulationen"
     },
     "basemap": {
-      "dataviz": "Dataviz",
-      "backdrop": "Hintergrund",
       "inHouseBright": "OSM Bright",
       "inHouseNight": "OSM Night",
-      "satellite": "Satellit",
+      "basemapDeColor": "BKG Farbe",
+      "basemapDeGray": "BKG Grau",
+      "basemapDeRelief": "BKG Relief",
       "openFreeMapLiberty": "OFM Liberty",
       "openFreeMapPositron": "OFM Positron",
       "openFreeMapDark": "OFM Dunkel",
@@ -318,6 +318,10 @@
       "accordionLabel": "3D-Daten (Demo)",
       "itemTitle": "Hamburg LoD3-Gebäude",
       "itemDescription": "Untexturierte LoD3-Gebäudemodelle für Hamburg, bereitgestellt als Cesium-3D-Tiles-Tileset. Gerendert mit deck.gl, interleaved mit der MapLibre-Karte.",
+      "lod2FlatTitle": "LoD2-Gebäude, Deutschland (Höhe Null)",
+      "lod2FlatDescription": "basemap.de LoD2-Gebäude für ganz Deutschland auf Höhe null. Für die Karte ohne Gelände.",
+      "lod2TerrainTitle": "LoD2-Gebäude, Deutschland (DGM5-Höhe)",
+      "lod2TerrainDescription": "basemap.de LoD2-Gebäude für ganz Deutschland auf realer Geländehöhe (DGM5). Mit eingeschaltetem Gelände nutzen, sonst schweben sie über der flachen Karte.",
       "badge": "3D-Tileset"
     },
     "external": {

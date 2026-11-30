@@ -96,11 +96,11 @@
       "geosimulations": "Simulations"
     },
     "basemap": {
-      "dataviz": "Dataviz",
-      "backdrop": "Backdrop",
       "inHouseBright": "OSM Bright",
       "inHouseNight": "OSM Night",
-      "satellite": "Satellite",
+      "basemapDeColor": "BKG Color",
+      "basemapDeGray": "BKG Gray",
+      "basemapDeRelief": "BKG Relief",
       "openFreeMapLiberty": "OFM Liberty",
       "openFreeMapPositron": "OFM Positron",
       "openFreeMapDark": "OFM Dark",
@@ -318,6 +318,10 @@
       "accordionLabel": "3D Data (Demo)",
       "itemTitle": "Hamburg LoD3 Buildings",
       "itemDescription": "Untextured LoD3 building models for Hamburg, served as a Cesium 3D Tiles tileset. Rendered with deck.gl, interleaved with the MapLibre map.",
+      "lod2FlatTitle": "LoD2 Buildings, Germany (Height Zero)",
+      "lod2FlatDescription": "basemap.de LoD2 buildings for all of Germany, standing at height zero. Use without terrain.",
+      "lod2TerrainTitle": "LoD2 Buildings, Germany (DGM5 Height)",
+      "lod2TerrainDescription": "basemap.de LoD2 buildings for all of Germany at their real ground height (DGM5). Use with terrain on, or they float above the flat map.",
       "badge": "3D Tileset"
     },
     "external": {

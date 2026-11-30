@@ -8,7 +8,6 @@ import {
 } from "./mapConfig";
 
 const environment = {
-    VITE_MAPTILER_API_KEY: "map key",
     VITE_INHOUSE_MAP_BASE_URL: "https://maps.example.test/",
     VITE_INHOUSE_MAP_API_KEY: "in-house key",
 };
@@ -17,34 +16,25 @@ const inHouseBasemapIds = ["inHouseBright", "inHouseNight"];
 describe("map configuration", () => {
     test("preserves the configured basemap order and default", () => {
         const resolved = resolveMapConfiguration(mapConfiguration, environment, (key) => key);
-        const dataviz = resolved.basemaps.find(({ id }) => id === "dataviz");
+        const color = resolved.basemaps.find(({ id }) => id === "basemapDeColor");
 
         expect(resolved.initialBasemapId).toBe("inHouseBright");
         expect(resolved.basemaps.map(({ id }) => id)).toEqual([
             "inHouseBright",
             "inHouseNight",
-            "satellite",
-            "dataviz",
-            "backdrop",
+            "basemapDeColor",
+            "basemapDeGray",
+            "basemapDeRelief",
             "openFreeMapLiberty",
             "openFreeMapPositron",
             "openFreeMapDark",
         ]);
-        expect(dataviz).toMatchObject({
+        expect(color).toMatchObject({
             kind: "vector",
-            id: "dataviz",
-            styleUrl: "https://api.maptiler.com/maps/dataviz-v4/style.json?key=map%20key",
-            thumbnailUrl: "https://api.maptiler.com/maps/dataviz-v4/0/0/0.png?key=map%20key",
+            id: "basemapDeColor",
+            styleUrl: "https://sgx.geodatenzentrum.de/gdz_basemapde_vektor/styles/bm_web_col.json",
+            thumbnailUrl: "/thumbnails/basemapde-col.jpg",
         });
-    });
-
-    test("resolves explicit thumbnails for vector and raster basemaps", () => {
-        const resolved = resolveMapConfiguration(mapConfiguration, environment, (key) => key);
-
-        expect(resolved.basemaps.find(({ id }) => id === "backdrop")?.thumbnailUrl)
-            .toContain("/maps/backdrop-v4/0/0/0.png");
-        expect(resolved.basemaps.find(({ id }) => id === "satellite")?.thumbnailUrl)
-            .toContain("/maps/satellite/0/0/0.jpg");
     });
 
     test("resolves keyless OpenFreeMap styles with app-bundled thumbnails and the app font stack", () => {
@@ -124,32 +114,36 @@ describe("map configuration", () => {
         });
     });
 
-    test("uses MapTiler TileJSON terrain and hillshade sources", () => {
+    test("uses basemap.de terrain and hillshade with the required source note", () => {
         const resolved = resolveMapConfiguration(mapConfiguration, environment, (key) => key);
 
         expect(resolved.terrain).toMatchObject({
             exaggeration: 1,
             demSource: {
                 type: "raster-dem",
-                url: "https://api.maptiler.com/tiles/terrain-rgb-v2/tiles.json?key=map%20key",
+                url: "https://sgx.geodatenzentrum.de/gdz_basemapde_3d_gelaende/dgm5_3857_rgb.json",
                 encoding: "mapbox",
                 tileSize: 512,
-                maxzoom: 14,
+                minzoom: 5,
+                maxzoom: 15,
             },
             hillshadeSource: {
                 type: "raster",
-                url: "https://api.maptiler.com/tiles/hillshade/tiles.json?key=map%20key",
+                tileSize: 256,
             },
         });
-        expect(resolved.terrain?.demSource.tiles).toBeUndefined();
-        expect(resolved.terrain?.hillshadeSource.tiles).toBeUndefined();
+        expect(resolved.terrain?.hillshadeSource.tiles?.[0])
+            .toMatch(/^https:\/\/sgx\.geodatenzentrum\.de\/wms_basemapde_schummerung\?.*bbox=\{bbox-epsg-3857\}/);
+        for (const source of [resolved.terrain?.demSource, resolved.terrain?.hillshadeSource]) {
+            expect(source?.attribution).toContain("GeoBasis-DE");
+            expect(source?.attribution).toContain("https://creativecommons.org/licenses/by/4.0/");
+        }
     });
 
     test("appends the encoded in-house key to provider URLs", () => {
         const resolved = resolveMapConfiguration(
             mapConfiguration,
             {
-                VITE_MAPTILER_API_KEY: "key",
                 VITE_INHOUSE_MAP_BASE_URL: "https://maps.example.test",
                 VITE_INHOUSE_MAP_API_KEY: "client key/+",
             },
@@ -166,7 +160,6 @@ describe("map configuration", () => {
         const resolved = resolveMapConfiguration(
             mapConfiguration,
             {
-                VITE_MAPTILER_API_KEY: "key",
                 VITE_INHOUSE_MAP_BASE_URL: "https://maps.example.test",
             },
             (key) => key
@@ -181,7 +174,6 @@ describe("map configuration", () => {
         const resolved = resolveMapConfiguration(
             mapConfiguration,
             {
-                VITE_MAPTILER_API_KEY: "key",
                 // VITE_INHOUSE_MAP_BASE_URL intentionally omitted
             },
             (key) => key
@@ -203,7 +195,7 @@ describe("map configuration", () => {
 
         const resolved = resolveMapConfiguration(
             configurationWithInHouseInitial,
-            { VITE_MAPTILER_API_KEY: "key" },
+            {},
             (key) => key
         );
 
@@ -211,14 +203,32 @@ describe("map configuration", () => {
         expect(resolved.initialBasemapId).not.toBe("inHouseBright");
     });
 
-    test("runs without a MapTiler key: drops MapTiler basemaps and terrain, keeps OpenFreeMap", () => {
+    test("runs without any environment: keeps the keyless basemaps and terrain", () => {
         vi.spyOn(console, "error").mockImplementation(() => {});
 
         const resolved = resolveMapConfiguration(mapConfiguration, {}, (key) => key);
 
-        expect(resolved.basemaps.map(({ id }) => id))
-            .toEqual(["openFreeMapLiberty", "openFreeMapPositron", "openFreeMapDark"]);
-        expect(resolved.initialBasemapId).toBe("openFreeMapLiberty");
+        expect(resolved.basemaps.map(({ id }) => id)).toEqual([
+            "basemapDeColor",
+            "basemapDeGray",
+            "basemapDeRelief",
+            "openFreeMapLiberty",
+            "openFreeMapPositron",
+            "openFreeMapDark",
+        ]);
+        expect(resolved.initialBasemapId).toBe("basemapDeColor");
+        expect(resolved.terrain).toBeDefined();
+    });
+
+    test("disables terrain when its provider is not configured", () => {
+        vi.spyOn(console, "error").mockImplementation(() => {});
+
+        const resolved = resolveMapConfiguration(
+            { ...mapConfiguration, terrain: inHouseTerrainExample },
+            {},
+            (key) => key
+        );
+
         expect(resolved.terrain).toBeUndefined();
     });
 
@@ -228,7 +238,7 @@ describe("map configuration", () => {
         expect(() => resolveMapConfiguration(
             {
                 ...mapConfiguration,
-                basemaps: mapConfiguration.basemaps.filter(({ id }) => !id.startsWith("openFreeMap")),
+                basemaps: mapConfiguration.basemaps.filter(({ id }) => id.startsWith("inHouse")),
             },
             {},
             (key) => key

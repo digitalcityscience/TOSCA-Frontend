@@ -26,7 +26,7 @@ function withBearer(init: RequestInit | undefined, token: string): RequestInit {
 
 /**
  * The hosts that may receive the user's access token: the Django backend and
- * the GeoServer providers it lists. Third-party services (MapTiler, HVV,
+ * the GeoServer providers it lists. Third-party services (basemap.de, HVV,
  * external OGC/SensorThings catalogs) never get it.
  */
 export function createTokenOrigins(initial: () => Array<string | undefined>) {

@@ -28,7 +28,6 @@ config=(
   -e VITE_BACKEND_ROOT_URL=http://api.example:8000
   -e VITE_GEONODE_REST_URL=http://geoserver.example:8585/geoserver
   -e VITE_GEOSERVER_BASE_URL=http://geoserver.example:8585/geoserver
-  -e VITE_MAPTILER_API_KEY=smoke-test-key
   -e VITE_MAP_START_LNG=10.0 -e VITE_MAP_START_LAT=53.55 -e VITE_MAP_START_ZOOM=11
 )
 
@@ -44,7 +43,6 @@ check "serves the app"                    '<div id="app"' "$(curl -s "$base/")"
 check "client-side routes fall back to the app" 200 "$(curl -s -o /dev/null -w '%{http_code}' "$base/some/client/route")"
 cfg=$(curl -s "$base/config.js")
 check "config.js carries the API address" "http://api.example:8000" "$cfg"
-check "config.js carries the map key"     "smoke-test-key" "$cfg"
 if grep -qi 'keycloak.*https\?://' <<<"$cfg"; then
   fail "no sign-in configured without Keycloak settings" "$cfg"
 else ok "no sign-in configured without Keycloak settings"; fi
