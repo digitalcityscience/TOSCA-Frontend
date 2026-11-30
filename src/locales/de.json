@@ -101,6 +101,9 @@
       "inHouseBright": "OSM Bright",
       "inHouseNight": "OSM Night",
       "satellite": "Satellit",
+      "openFreeMapLiberty": "OFM Liberty",
+      "openFreeMapPositron": "OFM Positron",
+      "openFreeMapDark": "OFM Dunkel",
       "loadErrorTitle": "Basiskarte nicht verfügbar",
       "loadErrorDetail": "{name} konnte nicht geladen werden. Ihre aktuelle Basiskarte bleibt aktiv."
     },

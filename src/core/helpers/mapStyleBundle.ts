@@ -345,11 +345,26 @@ function rewriteImageProperties(
     propertyNames.forEach((property) => {
         const value = rewritten[property];
         if (value === undefined) return;
-        rewritten[property] = typeof value === "string"
-            ? `${spriteRuntimeId}:${value}`
-            : ["concat", `${spriteRuntimeId}:`, value];
+        rewritten[property] = prefixImageName(value, `${spriteRuntimeId}:`);
     });
     return rewritten;
+}
+
+function prefixImageName(value: unknown, prefix: string): unknown {
+    // An empty name means "no image"; prefixing it would ask for a missing sprite image.
+    if (typeof value === "string") return value === "" ? value : `${prefix}${value}`;
+    // A zoom "step" must stay top-level, so prefix its outputs instead of wrapping it in "concat".
+    if (Array.isArray(value) && value[0] === "step") {
+        return value.map((item, index) => index >= 2 && index % 2 === 0 ? prefixImageName(item, prefix) : item);
+    }
+    if (typeof value === "object" && value !== null && Array.isArray((value as { stops?: unknown }).stops)) {
+        const legacyFunction = value as { stops: Array<[unknown, unknown]> };
+        return {
+            ...legacyFunction,
+            stops: legacyFunction.stops.map(([stop, output]) => [stop, prefixImageName(output, prefix)]),
+        };
+    }
+    return ["concat", prefix, value];
 }
 
 function isStyleSpecification(value: unknown): value is StyleSpecification {

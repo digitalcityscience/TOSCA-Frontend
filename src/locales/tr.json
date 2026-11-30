@@ -101,6 +101,9 @@
       "inHouseBright": "OSM Bright",
       "inHouseNight": "OSM Night",
       "satellite": "Uydu",
+      "openFreeMapLiberty": "OFM Liberty",
+      "openFreeMapPositron": "OFM Positron",
+      "openFreeMapDark": "OFM Koyu",
       "loadErrorTitle": "Altlık harita kullanılamıyor",
       "loadErrorDetail": "{name} yüklenemedi. Mevcut altlık haritanız etkin kalacak."
     },

@@ -77,6 +77,51 @@ describe("BaseMapControl load feedback", () => {
         consoleError.mockRestore();
     });
 
+    test("falls back to the next basemap when the initial one cannot be loaded", async () => {
+        const unavailable: BasemapOption = {
+            kind: "vector",
+            id: "inHouse",
+            title: "inHouse",
+            styleUrl: "https://maps.example.test/style.json",
+        };
+        const satellite: BasemapOption = {
+            kind: "raster",
+            id: "satellite",
+            title: "Satellite",
+            source: { type: "raster", tiles: ["https://tiles.example.test/{z}/{x}/{y}.jpg"] },
+        };
+        const onBasemapLoadError = vi.fn();
+        const consoleError = vi.spyOn(console, "error").mockImplementation(() => {});
+        const control = new BaseMapControl({
+            maps: [unavailable, satellite],
+            initialBasemap: unavailable.id,
+            fetchStyle: async () => { throw new Error("CORS"); },
+            onBasemapLoadError,
+        });
+
+        const container = control.onAdd(createMapMock());
+
+        await vi.waitFor(() => {
+            expect(container.querySelector<HTMLElement>("[data-id='satellite']")?.classList)
+                .toContain("active");
+        });
+        expect(onBasemapLoadError).toHaveBeenCalledWith(unavailable);
+        consoleError.mockRestore();
+    });
+
+    test("shows the bundled fallback image for a basemap without a thumbnail", () => {
+        const control = new BaseMapControl({
+            maps: [{ kind: "vector", id: "plain", title: "Plain", styleUrl: "https://maps.example.test/style.json" }],
+            initialBasemap: "plain",
+            fetchStyle: async () => ({ version: 8, sources: {}, layers: [] }),
+        });
+
+        const container = control.onAdd(createMapMock());
+
+        expect(container.querySelector<HTMLElement>("[data-id='plain']")?.style.backgroundImage)
+            .toContain("/thumbnails/basemap-fallback.svg");
+    });
+
     test("reports a basemap whose sprite cannot be loaded", async () => {
         const satellite: BasemapOption = {
             kind: "raster",

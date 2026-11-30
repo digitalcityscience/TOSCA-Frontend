@@ -174,7 +174,7 @@
 /* Timeline */
 .hr-timeline {
     position: absolute;
-    left: var(--hr-left, 108px);
+    left: var(--hr-left, 12px);
     right: var(--hr-right, 76px);
     bottom: 30px;
     display: flex;

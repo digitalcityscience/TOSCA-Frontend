@@ -123,6 +123,35 @@ describe("compileVectorStyleBundle", () => {
         }]);
     });
 
+    test("prefixes sprite names inside zoom steps and legacy stops without wrapping them", () => {
+        const bundle = compileVectorStyleBundle("ofm", {
+            version: 8,
+            sprite: "https://tiles.example.test/sprites/ofm",
+            sources: { tiles: { type: "vector", url: "https://tiles.example.test/planet" } },
+            layers: [
+                {
+                    id: "town",
+                    type: "symbol",
+                    source: "tiles",
+                    layout: { "icon-image": ["step", ["zoom"], "dot", 10, ""] },
+                },
+                {
+                    id: "poi",
+                    type: "symbol",
+                    source: "tiles",
+                    layout: { "icon-image": { stops: [[5, "a"], [10, "b"]] } },
+                },
+            ],
+        } as StyleSpecification, "https://tiles.example.test/styles/liberty");
+
+        expect(bundle.layers[0].specification.layout).toMatchObject({
+            "icon-image": ["step", ["zoom"], "basemap-ofm-sprite:dot", 10, ""],
+        });
+        expect(bundle.layers[1].specification.layout).toMatchObject({
+            "icon-image": { stops: [[5, "basemap-ofm-sprite:a"], [10, "basemap-ofm-sprite:b"]] },
+        });
+    });
+
     test("rejects layers that reference an undeclared source", () => {
         expect(() => compileVectorStyleBundle("broken", {
             version: 8,

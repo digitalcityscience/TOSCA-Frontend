@@ -297,7 +297,11 @@ export class BasemapManager {
     }
 
     private nextSpriteRuntimeId(): string {
-        const existingIds = new Set(this.map.getSprite().map(({ id }) => id));
+        // Include ids reserved by sprites still validating; they are not on the map yet.
+        const existingIds = new Set([
+            ...this.map.getSprite().map(({ id }) => id),
+            ...[...this.spritesByUrl.values()].map(({ runtimeId }) => runtimeId),
+        ]);
         let index = 0;
         while (existingIds.has(`tosca-basemap-sprite-${index}`)) index += 1;
         return `tosca-basemap-sprite-${index}`;

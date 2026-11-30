@@ -13,6 +13,9 @@ export interface BaseMapControlOptions extends BasemapManagerOptions {
     onBasemapLoadError?: (basemap: BasemapOption) => void;
 }
 
+/** Shown for basemaps that have no thumbnail of their own. */
+const FALLBACK_THUMBNAIL_URL = `${import.meta.env.BASE_URL}thumbnails/basemap-fallback.svg`;
+
 export class BaseMapControl implements IControl {
     private readonly container: HTMLElement;
     private manager?: BasemapManager;
@@ -59,15 +62,23 @@ export class BaseMapControl implements IControl {
     }
 
     private async initializeBasemaps(): Promise<void> {
-        try {
-            const activated = await this.manager?.activate(this.options.initialBasemap);
-            if (activated === true) this.syncActiveElement();
-        } catch (error) {
-            this.reportLoadFailure(this.options.initialBasemap, error);
+        const initialId = this.options.initialBasemap;
+        // If the initial basemap fails, fall back to the others in order so the map is not left blank.
+        const candidates = [initialId, ...this.options.maps.map(({ id }) => id).filter((id) => id !== initialId)];
+        const tried = new Set<string>();
+        for (const id of candidates) {
+            tried.add(id);
+            try {
+                const activated = await this.manager?.activate(id);
+                if (activated === true) this.syncActiveElement();
+                break;
+            } catch (error) {
+                this.reportLoadFailure(id, error);
+            }
         }
 
         this.options.maps
-            .filter(({ id }) => id !== this.options.initialBasemap)
+            .filter(({ id }) => !tried.has(id))
             .forEach(({ id }) => {
                 void this.manager?.preload(id).catch((error: unknown) => {
                     console.error(`Failed to preload basemap ${id}:`, error);
@@ -77,12 +88,8 @@ export class BaseMapControl implements IControl {
 
     private createBasemapElement(basemap: BasemapOption): HTMLElement {
         const element = document.createElement("div");
-        const thumbnailUrl = basemap.thumbnailUrl ?? this.getRasterThumbnailUrl(basemap);
-        if (thumbnailUrl === undefined) {
-            element.style.backgroundColor = "#f0f0f0";
-        } else {
-            element.style.backgroundImage = `url('${thumbnailUrl}')`;
-        }
+        const thumbnailUrl = basemap.thumbnailUrl ?? this.getRasterThumbnailUrl(basemap) ?? FALLBACK_THUMBNAIL_URL;
+        element.style.backgroundImage = `url('${thumbnailUrl}')`;
         element.classList.add("basemap");
         element.dataset.id = basemap.id;
 

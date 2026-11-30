@@ -58,20 +58,18 @@ onMounted(() => {
         pickConfig(...mapConfigurationVariables(mapConfiguration)),
         t
     );
-    const terrain = {
-        source: "terrain-dem",
-        exaggeration: resolvedMapConfiguration.terrain.exaggeration,
-    } as const
+    const terrain = resolvedMapConfiguration.terrain
     mapStore.map = new maplibre.Map({
         container: "map",
         style: {
             version: 8,
             glyphs: "/fonts/{fontstack}/{range}.pbf",
-            sources: {
-                "terrain-dem": resolvedMapConfiguration.terrain.demSource,
-                "terrain-hillshade": resolvedMapConfiguration.terrain.hillshadeSource,
+            // Without a configured terrain provider the map has no terrain sources or control.
+            sources: terrain === undefined ? {} : {
+                "terrain-dem": terrain.demSource,
+                "terrain-hillshade": terrain.hillshadeSource,
             },
-            layers: [
+            layers: terrain === undefined ? [] : [
                 {
                     id: "terrain-hillshade",
                     type: "raster",
@@ -150,7 +148,12 @@ onMounted(() => {
 
     // Terrain and its paired hillshade start disabled. This control enables or
     // disables both without changing the selected basemap or data layers.
-    mapStore.map.addControl(new maplibre.TerrainControl(terrain), "bottom-right");
+    if (terrain !== undefined) {
+        mapStore.map.addControl(
+            new maplibre.TerrainControl({ source: "terrain-dem", exaggeration: terrain.exaggeration }),
+            "bottom-right"
+        );
+    }
 
     const options: BaseMapControlOptions = {
         terrainOverlayLayerId: "terrain-hillshade",
@@ -166,6 +169,9 @@ onMounted(() => {
         initialBasemap: resolvedMapConfiguration.initialBasemapId,
     }
     mapStore.map.addControl(new BaseMapControl(options), "bottom-left");
+    // Show the switcher in the left icon bar (see MapSideFrame) instead of on the map, where left sidebars cover it.
+    const basemapSwitcher = mapStore.map.getContainer().querySelector(".maplibregl-ctrl-basemaps")
+    if (basemapSwitcher !== null) document.getElementById("tosca-basemap-switcher")?.appendChild(basemapSwitcher)
 })
 
 async function showAttributePopup(event: MapMouseEvent): Promise<void> {

@@ -20,7 +20,7 @@ fail() {
     exit 1
 }
 
-required="VITE_BACKEND_ROOT_URL VITE_GEONODE_REST_URL VITE_MAPTILER_API_KEY VITE_MAP_START_LNG VITE_MAP_START_LAT VITE_MAP_START_ZOOM"
+required="VITE_BACKEND_ROOT_URL VITE_GEONODE_REST_URL VITE_MAP_START_LNG VITE_MAP_START_LAT VITE_MAP_START_ZOOM"
 
 # All-or-nothing groups: unset turns the feature off (no Keycloak variables:
 # the app runs without sign-in), a partial set is a configuration mistake.
