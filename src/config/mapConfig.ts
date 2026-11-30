@@ -36,7 +36,7 @@ interface BaseBasemapDefinition {
 }
 
 /**
- * Any provider that serves a MapLibre style.json (in-house, MapTiler,
+ * Any provider that serves a MapLibre style.json (in-house, basemap.de,
  * OpenFreeMap, ...). Adding a style is a provider entry plus its style path.
  */
 interface VectorBasemapDefinition extends BaseBasemapDefinition {
@@ -73,6 +73,8 @@ interface TileJsonSourceDefinition {
     minzoom?: number;
     /** Optional override for the TileJSON maximum zoom. */
     maxzoom?: number;
+    /** Attribution (HTML) shown while terrain is on. */
+    attribution?: string;
 }
 
 /**
@@ -92,6 +94,8 @@ interface DirectTileSourceDefinition {
     minzoom?: number;
     /** Highest available tile zoom; MapLibre defaults to 22 when omitted. */
     maxzoom?: number;
+    /** Attribution (HTML) shown while terrain is on. */
+    attribution?: string;
 }
 
 type TerrainSourceDefinition = TileJsonSourceDefinition | DirectTileSourceDefinition;
@@ -128,7 +132,7 @@ export interface ResolvedMapConfiguration {
 
 /**
  * Direct Martin terrain example. Assign this to `mapConfiguration.terrain`
- * when an in-house deployment should be used instead of MapTiler TileJSON.
+ * when an in-house deployment should be used instead of basemap.de.
  */
 export const inHouseTerrainExample = {
     exaggeration: 1,
@@ -149,13 +153,18 @@ export const inHouseTerrainExample = {
     },
 } satisfies TerrainDefinition;
 
+/**
+ * Source note the basemap.de terms (and the 3D beta terms) require: "© GeoBasis-DE / BKG (year of
+ * last data retrieval)" with BKG and the license linked. Tiles are fetched at
+ * runtime, so the retrieval year is the current one.
+ */
+export const BASEMAP_DE_ATTRIBUTION =
+    `&copy; GeoBasis-DE / <a href="https://www.bkg.bund.de" target="_blank" rel="noopener">BKG</a> ${new Date().getFullYear()} ` +
+    "<a href=\"https://creativecommons.org/licenses/by/4.0/\" target=\"_blank\" rel=\"noopener\">CC BY 4.0</a>";
+
 export const mapConfiguration = {
     initialBasemapId: "inHouseBright",
     providers: {
-        maptiler: {
-            baseUrl: { value: "https://api.maptiler.com" },
-            apiKey: { environmentVariable: "VITE_MAPTILER_API_KEY" },
-        },
         inHouse: {
             baseUrl: { environmentVariable: "VITE_INHOUSE_MAP_BASE_URL" },
             apiKey: { environmentVariable: "VITE_INHOUSE_MAP_API_KEY" },
@@ -163,6 +172,10 @@ export const mapConfiguration = {
         // Files shipped in the app's own public folder (e.g. thumbnails a provider does not offer).
         app: {
             baseUrl: { value: import.meta.env.BASE_URL },
+        },
+        // Keyless official German basemaps and terrain (BKG), see https://basemap.de/produkte-und-dienste/
+        basemapDe: {
+            baseUrl: { value: "https://sgx.geodatenzentrum.de" },
         },
         // Keyless public styles, see https://openfreemap.org/quick_start/
         openFreeMap: {
@@ -185,26 +198,25 @@ export const mapConfiguration = {
             thumbnailUrl: { provider: "inHouse", path: "/thumbnails/osmNight.jpg" },
         },
         {
-            kind: "raster",
-            id: "satellite",
-            titleKey: "map.basemap.satellite",
-            tiles: [{ provider: "maptiler", path: "maps/satellite/{z}/{x}/{y}.jpg" }],
-            thumbnailUrl: { provider: "maptiler", path: "maps/satellite/0/0/0.jpg" },
-            tileSize: 512,
+            kind: "vector",
+            id: "basemapDeColor",
+            titleKey: "map.basemap.basemapDeColor",
+            styleUrl: { provider: "basemapDe", path: "gdz_basemapde_vektor/styles/bm_web_col.json" },
+            thumbnailUrl: { provider: "app", path: "thumbnails/basemapde-col.jpg" },
         },
         {
             kind: "vector",
-            id: "dataviz",
-            titleKey: "map.basemap.dataviz",
-            styleUrl: { provider: "maptiler", path: "maps/dataviz-v4/style.json" },
-            thumbnailUrl: { provider: "maptiler", path: "maps/dataviz-v4/0/0/0.png" },
+            id: "basemapDeGray",
+            titleKey: "map.basemap.basemapDeGray",
+            styleUrl: { provider: "basemapDe", path: "gdz_basemapde_vektor/styles/bm_web_gry.json" },
+            thumbnailUrl: { provider: "app", path: "thumbnails/basemapde-gry.jpg" },
         },
         {
             kind: "vector",
-            id: "backdrop",
-            titleKey: "map.basemap.backdrop",
-            styleUrl: { provider: "maptiler", path: "maps/backdrop-v4/style.json" },
-            thumbnailUrl: { provider: "maptiler", path: "maps/backdrop-v4/0/0/0.png" },
+            id: "basemapDeRelief",
+            titleKey: "map.basemap.basemapDeRelief",
+            styleUrl: { provider: "basemapDe", path: "gdz_basemapde_vektor/styles/bm_web_top.json" },
+            thumbnailUrl: { provider: "app", path: "thumbnails/basemapde-top.jpg" },
         },
         {
             kind: "vector",
@@ -230,16 +242,26 @@ export const mapConfiguration = {
     ],
     terrain: {
         exaggeration: 1,
+        // basemap.de 3D Gelände (DGM5). Beta service: its license allows use for testing only.
         dem: {
             kind: "tilejson",
-            url: { provider: "maptiler", path: "tiles/terrain-rgb-v2/tiles.json" },
+            url: { provider: "basemapDe", path: "gdz_basemapde_3d_gelaende/dgm5_3857_rgb.json" },
             encoding: "mapbox",
             tileSize: 512,
-            maxzoom: 14,
+            // The TileJSON states no zoom range; tiles exist for zoom 5 to 15 only.
+            minzoom: 5,
+            maxzoom: 15,
+            attribution: BASEMAP_DE_ATTRIBUTION,
         },
+        // basemap.de Web Raster Hillshade. Its WMTS grid starts at zoom 5, which `{z}` cannot address, so use the WMS.
         hillshade: {
-            kind: "tilejson",
-            url: { provider: "maptiler", path: "tiles/hillshade/tiles.json" },
+            kind: "tiles",
+            tiles: [{
+                provider: "basemapDe",
+                path: "wms_basemapde_schummerung?service=WMS&version=1.3.0&request=GetMap&layers=de_basemapde_web_raster_hillshade&styles=&crs=EPSG:3857&bbox={bbox-epsg-3857}&width=256&height=256&format=image/png&transparent=true",
+            }],
+            tileSize: 256,
+            attribution: BASEMAP_DE_ATTRIBUTION,
         },
     },
 } satisfies MapConfiguration;
@@ -373,6 +395,7 @@ function resolveTerrainSource(
         ...(definition.tileSize === undefined ? {} : { tileSize: definition.tileSize }),
         ...(definition.minzoom === undefined ? {} : { minzoom: definition.minzoom }),
         ...(definition.maxzoom === undefined ? {} : { maxzoom: definition.maxzoom }),
+        ...(definition.attribution === undefined ? {} : { attribution: definition.attribution }),
     };
 }
 

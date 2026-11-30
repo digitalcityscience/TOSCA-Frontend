@@ -366,13 +366,30 @@ export const useMapStore = defineStore("map", () => {
    * Rebuilds every deck.gl Layer instance from `deckLayerProps` and pushes them
    * to the overlay. Called after any add/remove/prop change.
    */
+    /**
+   * Minimum map zoom of deck.gl layers that should not load at low zoom
+   * (e.g. country-wide 3D tilesets). Below it the layer is left out of the
+   * overlay entirely; a hidden (`visible: false`) deck layer would still load tiles.
+   */
+    const deckLayerMinZoom = new Map<string, number>();
+    /** The ids left out by `deckLayerMinZoom` at the last sync, to re-sync only when that changes. */
+    let deckZoomGatedIds = "";
+    let deckZoomListening = false;
+    function zoomGatedDeckLayerIds(): string {
+        if (deckLayerMinZoom.size === 0) return "";
+        const zoom = map.value?.getZoom() ?? 0;
+        return Array.from(deckLayerMinZoom).filter(([, minZoom]) => zoom < minZoom).map(([id]) => id).join("|");
+    }
     function syncDeckOverlay(): void {
         if (deckOverlay.value === undefined) return;
+        deckZoomGatedIds = zoomGatedDeckLayerIds();
+        const gated = new Set(deckZoomGatedIds.split("|"));
         // Deck layers sharing an interleaving group draw in array order, so
         // keep that order identical to the layer list (bottom to top).
         const listOrder = new Map(layersOnMap.value.map((layer, index) => [layer.id, index]));
         const position = (identifier: string): number => listOrder.get(identifier) ?? Number.MAX_SAFE_INTEGER;
         const entries = Array.from(deckLayerProps.entries())
+            .filter(([identifier]) => !gated.has(identifier))
             .sort(([a], [b]) => position(a) - position(b));
         const layers = entries.map(([identifier, props]) => {
             const kind = deckLayerKinds.get(identifier);
@@ -404,22 +421,35 @@ export const useMapStore = defineStore("map", () => {
    * @param {string} params.tilesetUrl - URL of the tileset's root `tileset.json`.
    * @param {string} [params.displayName] - Optional display name for the sidebar.
    * @param {boolean} [params.showOnLayerList=true] - If true, shows in the sidebar.
+   * @param {string} [params.attribution] - Credit (HTML) shown while the layer is on the map.
+   * @param {number} [params.minZoom] - Map zoom from which the tileset loads and renders.
    */
     function addDeckTilesetLayer(params: {
         identifier: string
         tilesetUrl: string
         displayName?: string
         showOnLayerList?: boolean
+        attribution?: string
+        minZoom?: number
     }): void {
         if (isNullOrEmpty(map.value)) {
             throw new Error("There is no map to add layer");
         }
-        const { identifier, tilesetUrl, displayName, showOnLayerList = true } = params;
+        const { identifier, tilesetUrl, displayName, showOnLayerList = true, attribution, minZoom } = params;
         if (identifier === "") {
             throw new Error("Identifier is required to add layer");
         }
         initializeDeckOverlay();
         deckLayerKinds.set(identifier, "tile3d");
+        if (minZoom !== undefined) {
+            deckLayerMinZoom.set(identifier, minZoom);
+            if (!deckZoomListening) {
+                deckZoomListening = true;
+                map.value.on("zoom", () => {
+                    if (zoomGatedDeckLayerIds() !== deckZoomGatedIds) syncDeckOverlay();
+                });
+            }
+        }
         deckLayerProps.set(identifier, {
             id: identifier,
             data: tilesetUrl,
@@ -435,6 +465,7 @@ export const useMapStore = defineStore("map", () => {
             pickable: "3d",
         });
         syncDeckOverlay();
+        if (attribution !== undefined) addDeckAttribution(identifier, attribution);
         const layerRecord: LayerObjectWithAttributes = {
             id: identifier,
             source: identifier,
@@ -571,10 +602,28 @@ export const useMapStore = defineStore("map", () => {
         deckLayerProps.set(identifier, { ...props, chunks: [] });
         syncDeckOverlay();
     }
-    /** Removes a deck.gl layer from the overlay. Does not touch `layersOnMap`. */
+    /**
+   * deck.gl layers do not feed MapLibre's attribution control, so an empty
+   * source carries a deck layer's credit while the layer is on the map.
+   */
+    function deckAttributionId(identifier: string): string {
+        return `${identifier}:attribution`;
+    }
+    function addDeckAttribution(identifier: string, attribution: string): void {
+        const id = deckAttributionId(identifier);
+        if (isNullOrEmpty(map.value) || map.value.getSource(id) !== undefined) return;
+        map.value.addSource(id, { type: "geojson", data: { type: "FeatureCollection", features: [] }, attribution });
+        // MapLibre only credits sources a visible layer uses; this layer draws nothing.
+        map.value.addLayer({ id, type: "circle", source: id });
+    }
+    /** Removes a deck.gl layer (and its attribution, if any) from the overlay. Does not touch `layersOnMap`. */
     function removeDeckLayer(identifier: string): void {
+        const attributionId = deckAttributionId(identifier);
+        if (map.value?.getLayer(attributionId) !== undefined) map.value.removeLayer(attributionId);
+        if (map.value?.getSource(attributionId) !== undefined) map.value.removeSource(attributionId);
         deckLayerProps.delete(identifier);
         deckLayerKinds.delete(identifier);
+        deckLayerMinZoom.delete(identifier);
         // eslint-disable-next-line @typescript-eslint/no-dynamic-delete
         delete deckGeoJsonStyles.value[identifier];
         syncDeckOverlay();

@@ -34,6 +34,8 @@ export interface Props {
     title: string
     description: string
     tilesetUrl: string
+    attribution?: string
+    minZoom?: number
 }
 const props = defineProps<Props>()
 const { t } = useI18n();
@@ -47,6 +49,8 @@ function add2Map(): void {
             identifier: runtimeId,
             displayName: props.title,
             tilesetUrl: props.tilesetUrl,
+            attribution: props.attribution,
+            minZoom: props.minZoom,
         })
         mapStore.requestLayerPanelExpansion(runtimeId)
         openSlideoverSidebar("maplayerListing")
