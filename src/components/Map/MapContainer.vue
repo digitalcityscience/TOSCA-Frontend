@@ -117,7 +117,7 @@ onMounted(() => {
          * Initialize TerraDraw after the map is loaded. This is necessary to ensure that the map object is available.
          */
         try {
-            const terraDraw = useDrawStore().initializeTerraDraw(mapStore.map as Map, ["point", "linestring", "polygon", "select"]);
+            const terraDraw = useDrawStore().initializeTerraDraw(mapStore.map as Map, ["point", "linestring", "polygon", "rectangle", "select"]);
             console.log(terraDraw);
             useDrawStore().terraDraw = terraDraw;
         } catch (error) {

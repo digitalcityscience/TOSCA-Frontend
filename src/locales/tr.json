@@ -909,7 +909,19 @@
         "minimum": "En az {limit}",
         "maximum": "En çok {limit}",
         "option": "Seçeneklerden birini seçin",
-        "date": "Bir tarih girin"
+        "date": "Bir tarih girin",
+        "dateTime": "Tarih ve saat girin",
+        "geometry": "İzin verilen bir şekil çizin",
+        "bbox": "Geçerli bir alan çizin",
+        "maxItems": "En fazla {limit} öğe",
+        "changeSet": "Düzenlemeler eksik",
+        "areaTooLarge": "Alan en fazla {limit} km² olabilir",
+        "outsideBounds": "Düzenleme alanı model verilerinin dışında",
+        "maxEdits": "En fazla {limit} düzenleme",
+        "editProperties": "Bazı öznitelik değerlerine izin verilmiyor",
+        "geometryType": "Yeni öğelerin geometri türü yanlış",
+        "outsideArea": "Yeni öğeler düzenleme alanının içinde olmalı",
+        "outsideStudyArea": "Düzenleme alanı çalışma alanının içinde olmalı"
       },
       "constructionTitle": "Yol çalışmalarının etkisi",
       "constructionHelp": "Aynı bisikletlileri o gün aktif yol çalışmaları olmadan ve olarak iki kez çalıştırın; kimin rota değiştirdiğini ve trafiğin nereye kaydığını karşılaştırın.",
@@ -935,6 +947,71 @@
       "organization": "Yalnızca kurum",
       "private": "Yalnızca siz",
       "link": "Bağlantıya sahip herkes"
+    },
+    "expectedOutputs": "Bir çalıştırmanın ürettikleri",
+    "outputKind": {
+      "vector_layer": "Harita katmanı",
+      "trips": "Oynatma",
+      "table": "Tablo",
+      "image": "Görsel"
     }
+  },
+  "mapInput": {
+    "done": "Tamam",
+    "clear": "Temizle",
+    "nothingDrawn": "Henüz bir şey çizilmedi.",
+    "featureCount": "Şekil yok | Bir şekil | {count} şekil",
+    "layerUnavailable": "Bu girdi için referans verisi henüz mevcut değil.",
+    "zoomIn": "Bu aracı kullanmak için {zoom} yakınlaştırma düzeyine gelin.",
+    "draw": {
+      "point": "Nokta",
+      "linestring": "Çizgi",
+      "polygon": "Alan",
+      "rectangle": "Kutu çiz"
+    },
+    "select": {
+      "start": "Haritada seç",
+      "count": "En fazla {max} öğeden {count} seçildi",
+      "selected": "Seçilen öğeler",
+      "remove": "{id} kaldır"
+    },
+    "edits": {
+      "step1": "1. Düzenleme alanını çizin",
+      "step2": "2. Alan içinde düzenleyin",
+      "drawArea": "Düzenleme alanı çiz",
+      "redrawArea": "Alanı yeniden çiz (düzenlemeleri siler)",
+      "areaSize": "{km2} km² / en fazla {max} km²",
+      "areaTooLarge": "Alan {max} km²'den büyük. Daha küçük bir alan çizin.",
+      "tools": "Düzenleme araçları",
+      "tool": {
+        "select": "Öğe seç",
+        "connect": "Düğümleri bağla",
+        "removeNode": "Düğümü kaldır"
+      },
+      "help": {
+        "select": "Özniteliklerini değiştirmek veya silmek için bir öğeye tıklayın.",
+        "connect": "Yeni bir çizgiyle bağlamak için iki çizgi ucuna tıklayın.",
+        "removeNode": "Orada biten tüm çizgileri silmek için bir çizgi ucuna tıklayın."
+      },
+      "newAttributes": "Yeni çizgilerin öznitelikleri",
+      "selected": "Öğe {id}",
+      "apply": "Uygula",
+      "delete": "Öğeyi sil",
+      "cancel": "İptal",
+      "count": "En fazla {max} düzenlemeden {count}",
+      "undo": "Geri al",
+      "undoEdit": "Geri al: {edit}",
+      "tooMany": "Çalıştırma başına en fazla {max} düzenleme.",
+      "outsideArea": "Düzenleme alanının içine tıklayın.",
+      "noNode": "Bu noktanın yakınında çizgi ucu yok.",
+      "fixAttributes": "Önce yeni çizgilerin özniteliklerini düzeltin.",
+      "describe": {
+        "delete": "{ids} silindi",
+        "update": "{id} için {attributes} değiştirildi",
+        "create": "Yeni çizgi"
+      },
+      "areaOutsideStudy": "Düzenleme alanı çalışma alanının içinde olmalı. Yeniden çizin."
+    },
+    "outsideStudyArea": "Çalışma alanının içine tıklayın."
   }
 }

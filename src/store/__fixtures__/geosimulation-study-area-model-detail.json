@@ -1,0 +1,237 @@
+{
+  "id": "6f1c1a52-0000-4000-8000-000000000001",
+  "key": "profile-study-area-fixture",
+  "title": "Profile 1 fixture model with a study area",
+  "summary": "A model using every profile 1 widget.",
+  "status": "published",
+  "preview_image_url": null,
+  "run_count": 0,
+  "updated_at": "2026-11-30T09:00:00Z",
+  "description_content": {
+    "blocks": []
+  },
+  "organization": {
+    "slug": "hcu",
+    "name": "HCU"
+  },
+  "runnable": true,
+  "can_run": true,
+  "run_access": "anyone",
+  "runs": [],
+  "default_parameters": {
+    "agents": 100,
+    "start": "2026-09-08T07:00:00Z"
+  },
+  "parameter_schema": {
+    "type": "object",
+    "x-order": [
+      "agents",
+      "speed",
+      "start",
+      "modes",
+      "tags",
+      "counts",
+      "study_area",
+      "origins",
+      "extent",
+      "segments",
+      "network_edits",
+      "mode_label",
+      "study_area_box"
+    ],
+    "required": [
+      "agents",
+      "study_area_box"
+    ],
+    "properties": {
+      "agents": {
+        "type": "integer",
+        "title": "Cyclists",
+        "minimum": 1,
+        "maximum": 5000,
+        "x-ui": {
+          "group": "Demand"
+        }
+      },
+      "speed": {
+        "type": "number",
+        "title": "Speed",
+        "x-ui": {
+          "group": "Demand",
+          "unit": "km/h"
+        }
+      },
+      "start": {
+        "type": "string",
+        "format": "date-time",
+        "title": "Start"
+      },
+      "modes": {
+        "type": "array",
+        "title": "Modes",
+        "items": {
+          "enum": [
+            "bike",
+            "ebike",
+            "cargo"
+          ]
+        }
+      },
+      "tags": {
+        "type": "array",
+        "title": "Tags",
+        "items": {
+          "type": "string"
+        }
+      },
+      "counts": {
+        "type": "array",
+        "title": "Counts",
+        "items": {
+          "type": "integer"
+        }
+      },
+      "study_area": {
+        "type": "object",
+        "format": "geojson-geometry",
+        "title": "Study area",
+        "x-ui": {
+          "geometryTypes": [
+            "Polygon",
+            "MultiPolygon"
+          ]
+        }
+      },
+      "origins": {
+        "type": "object",
+        "format": "geojson-feature-collection",
+        "title": "Origins",
+        "x-ui": {
+          "geometryTypes": [
+            "Point"
+          ]
+        }
+      },
+      "extent": {
+        "type": "object",
+        "format": "ogc-bbox",
+        "title": "Extent"
+      },
+      "segments": {
+        "type": "array",
+        "title": "Closed segments",
+        "items": {
+          "type": "string"
+        },
+        "x-ui": {
+          "widget": "feature-select",
+          "layer": "network",
+          "maxItems": 3
+        }
+      },
+      "network_edits": {
+        "type": "object",
+        "title": "Network edits",
+        "x-ui": {
+          "widget": "feature-edits",
+          "layer": "network",
+          "maxEdits": 2,
+          "maxAreaKm2": 2,
+          "minZoom": 16
+        }
+      },
+      "mode_label": {
+        "type": "string",
+        "enum": [
+          "a",
+          "b"
+        ],
+        "format": "date",
+        "title": "Enum with a stray format",
+        "x-ui": {
+          "widget": "select"
+        }
+      },
+      "study_area_box": {
+        "type": "object",
+        "format": "ogc-bbox",
+        "title": "Simulated area",
+        "x-ui": {
+          "role": "study-area",
+          "maxAreaKm2": 25
+        }
+      }
+    }
+  },
+  "expected_outputs": [
+    {
+      "role": "bike_flow",
+      "kind": "vector_layer",
+      "title": "Cyclists per segment",
+      "required": true
+    },
+    {
+      "role": "kpis",
+      "kind": "table",
+      "title": "Key figures"
+    },
+    {
+      "role": "heatmap_png",
+      "kind": "image",
+      "title": "Heat map"
+    }
+  ],
+  "reference_layers": [
+    {
+      "id": "network",
+      "title": "Cycling network",
+      "idProperty": "gml_id",
+      "geometryType": "LineString",
+      "editable": {
+        "create": true,
+        "delete": true,
+        "properties": {
+          "type": "object",
+          "required": [
+            "oberflaeche"
+          ],
+          "properties": {
+            "oberflaeche": {
+              "type": "string",
+              "title": "Surface",
+              "enum": [
+                "Asphalt",
+                "Kopfsteinpflaster"
+              ]
+            },
+            "breite": {
+              "type": "number",
+              "title": "Width",
+              "minimum": 0.5,
+              "maximum": 10
+            }
+          }
+        }
+      },
+      "tiles_url": "https://storage.example/reference/network.pmtiles",
+      "source_layer": "network",
+      "style": [
+        {
+          "id": "network-line",
+          "type": "line",
+          "paint": {
+            "line-color": "#64748b",
+            "line-width": 2
+          }
+        }
+      ],
+      "legend": null,
+      "bounds": [
+        9.9,
+        53.5,
+        10.1,
+        53.6
+      ]
+    }
+  ]
+}

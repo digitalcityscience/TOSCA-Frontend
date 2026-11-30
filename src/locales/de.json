@@ -909,7 +909,19 @@
         "minimum": "Mindestens {limit}",
         "maximum": "Höchstens {limit}",
         "option": "Eine der Optionen wählen",
-        "date": "Datum eingeben"
+        "date": "Datum eingeben",
+        "dateTime": "Datum und Uhrzeit eingeben",
+        "geometry": "Eine erlaubte Form zeichnen",
+        "bbox": "Einen gültigen Bereich zeichnen",
+        "maxItems": "Höchstens {limit} Objekte",
+        "changeSet": "Die Änderungen sind unvollständig",
+        "areaTooLarge": "Der Bereich darf höchstens {limit} km² groß sein",
+        "outsideBounds": "Der Bearbeitungsbereich liegt außerhalb der Modelldaten",
+        "maxEdits": "Höchstens {limit} Änderungen",
+        "editProperties": "Einige Attributwerte sind nicht erlaubt",
+        "geometryType": "Neue Objekte haben den falschen Geometrietyp",
+        "outsideArea": "Neue Objekte müssen im Bearbeitungsbereich liegen",
+        "outsideStudyArea": "Der Bearbeitungsbereich muss im Untersuchungsgebiet liegen"
       },
       "constructionTitle": "Einfluss von Baustellen",
       "constructionHelp": "Dieselben Radfahrenden zweimal simulieren, ohne und mit den an diesem Tag aktiven Baustellen, und vergleichen, wer umfährt und wo sich Verkehr verlagert.",
@@ -935,6 +947,71 @@
       "organization": "Nur Organisation",
       "private": "Nur Sie",
       "link": "Alle mit dem Link"
+    },
+    "expectedOutputs": "Was ein Lauf erzeugt",
+    "outputKind": {
+      "vector_layer": "Kartenebene",
+      "trips": "Wiedergabe",
+      "table": "Tabelle",
+      "image": "Bild"
     }
+  },
+  "mapInput": {
+    "done": "Fertig",
+    "clear": "Leeren",
+    "nothingDrawn": "Noch nichts gezeichnet.",
+    "featureCount": "Keine Formen | Eine Form | {count} Formen",
+    "layerUnavailable": "Referenzdaten für diese Eingabe sind noch nicht verfügbar.",
+    "zoomIn": "Auf Zoomstufe {zoom} heranzoomen, um dieses Werkzeug zu nutzen.",
+    "draw": {
+      "point": "Punkt",
+      "linestring": "Linie",
+      "polygon": "Fläche",
+      "rectangle": "Rechteck zeichnen"
+    },
+    "select": {
+      "start": "Auf der Karte auswählen",
+      "count": "{count} von höchstens {max} ausgewählt",
+      "selected": "Ausgewählte Objekte",
+      "remove": "{id} entfernen"
+    },
+    "edits": {
+      "step1": "1. Bearbeitungsbereich zeichnen",
+      "step2": "2. Im Bereich bearbeiten",
+      "drawArea": "Bearbeitungsbereich zeichnen",
+      "redrawArea": "Bereich neu zeichnen (verwirft Änderungen)",
+      "areaSize": "{km2} km² von höchstens {max} km²",
+      "areaTooLarge": "Der Bereich ist größer als {max} km². Einen kleineren zeichnen.",
+      "tools": "Bearbeitungswerkzeuge",
+      "tool": {
+        "select": "Objekt auswählen",
+        "connect": "Knoten verbinden",
+        "removeNode": "Knoten entfernen"
+      },
+      "help": {
+        "select": "Ein Objekt anklicken, um seine Attribute zu ändern oder es zu löschen.",
+        "connect": "Zwei Linienenden anklicken, um sie mit einer neuen Linie zu verbinden.",
+        "removeNode": "Ein Linienende anklicken, um alle dort endenden Linien zu löschen."
+      },
+      "newAttributes": "Attribute neuer Linien",
+      "selected": "Objekt {id}",
+      "apply": "Übernehmen",
+      "delete": "Objekt löschen",
+      "cancel": "Abbrechen",
+      "count": "{count} von höchstens {max} Änderungen",
+      "undo": "Rückgängig",
+      "undoEdit": "Rückgängig: {edit}",
+      "tooMany": "Höchstens {max} Änderungen pro Lauf.",
+      "outsideArea": "Innerhalb des Bearbeitungsbereichs klicken.",
+      "noNode": "Kein Linienende in der Nähe.",
+      "fixAttributes": "Zuerst die Attribute neuer Linien korrigieren.",
+      "describe": {
+        "delete": "{ids} gelöscht",
+        "update": "{attributes} von {id} geändert",
+        "create": "Neue Linie"
+      },
+      "areaOutsideStudy": "Der Bearbeitungsbereich muss im Untersuchungsgebiet liegen. Bitte neu zeichnen."
+    },
+    "outsideStudyArea": "Innerhalb des Untersuchungsgebiets klicken."
   }
 }

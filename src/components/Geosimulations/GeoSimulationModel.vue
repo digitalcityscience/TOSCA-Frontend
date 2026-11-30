@@ -11,6 +11,16 @@
 
             <EditorJsReadonly v-if="model.description_content.blocks.length > 0" :data="model.description_content" />
 
+            <section v-if="expectedOutputs.length > 0" class="grid gap-2">
+                <h3 class="text-sm font-semibold text-highlighted">{{ t("geosimulations.expectedOutputs") }}</h3>
+                <ul class="grid gap-1">
+                    <li v-for="output in expectedOutputs" :key="output.role" class="flex flex-wrap items-center gap-2 text-sm">
+                        <span>{{ output.title }}</span>
+                        <UBadge color="neutral" variant="subtle" size="sm" :label="t(`geosimulations.outputKind.${output.kind}`, output.kind)" />
+                    </li>
+                </ul>
+            </section>
+
             <section v-if="model.runnable && runsEnabled" class="start-run">
                 <div class="grid gap-0.5">
                     <h3 class="text-sm font-semibold text-highlighted">{{ t("geosimulations.newRun.cta") }}</h3>
@@ -141,6 +151,7 @@ const model = ref<SimulationModelDetail>();
 const loading = ref(false);
 const failed = ref(false);
 const comparisons = computed(() => model.value?.comparisons ?? []);
+const expectedOutputs = computed(() => model.value?.expected_outputs ?? []);
 const ownRuns = computed(() => (model.value ? myRuns(model.value.id) : []));
 /** Starting runs is an opt-in feature (`geosimulation-runs`): it needs a deployed runner. */
 const runsEnabled = isFeatureEnabled("geosimulation-runs");
