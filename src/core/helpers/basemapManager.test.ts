@@ -223,6 +223,20 @@ describe("BasemapManager", () => {
         expect(removeSprite).not.toHaveBeenCalledWith("catalog-sprite");
     });
 
+    test("gives sprites of different URLs that load at the same time distinct runtime ids", async () => {
+        const { map, addSprite } = createMapMock();
+        const manager = new BasemapManager(map, definitions, {
+            fetchStyle: async (styleUrl) => ({ ...streetStyle, sprite: `${styleUrl}-sprite` }),
+            validateSprite: async () => {},
+        });
+
+        await Promise.all([manager.preload("streets"), manager.preload("streets-night")]);
+
+        const runtimeIds = addSprite.mock.calls.map(([id]) => id);
+        expect(runtimeIds).toHaveLength(2);
+        expect(new Set(runtimeIds).size).toBe(2);
+    });
+
     test("rejects the basemap when its sprite cannot be loaded, without installing it", async () => {
         const { map, layers, addSprite } = createMapMock();
         const manager = new BasemapManager(map, definitions, {

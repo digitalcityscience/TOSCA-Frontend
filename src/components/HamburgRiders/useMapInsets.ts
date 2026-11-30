@@ -7,8 +7,7 @@ import { onBeforeUnmount, onMounted, type Ref } from "vue";
  * observes the DOM; it never touches the sidebars.
  */
 const EDGE_GAP = 12;
-/** Room kept clear for TOSCA's bottom map controls (basemap switcher on the left, zoom and scale on the right). */
-const LEFT_CONTROLS = 108;
+/** Room kept clear for TOSCA's bottom-right map controls (zoom and scale). The basemap switcher sits in the left icon bar. */
 const RIGHT_CONTROLS = 76;
 const SETTLE_MS = 700;
 
@@ -29,7 +28,7 @@ export function useMapInsets(root: Ref<HTMLElement | undefined>): void {
             if (section.dataset.position === "left") left = Math.max(left, rect.right - area.left);
             else right = Math.max(right, area.right - rect.left);
         });
-        element.style.setProperty("--hr-left", `${left > 0 ? Math.round(left) + EDGE_GAP : LEFT_CONTROLS}px`);
+        element.style.setProperty("--hr-left", `${left > 0 ? Math.round(left) + EDGE_GAP : EDGE_GAP}px`);
         element.style.setProperty("--hr-right", `${right > 0 ? Math.round(right) + EDGE_GAP : RIGHT_CONTROLS}px`);
         element.style.setProperty("--hr-side-right", `${right > 0 ? Math.round(right) + EDGE_GAP : EDGE_GAP}px`);
     }

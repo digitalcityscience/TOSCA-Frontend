@@ -62,7 +62,7 @@ for _ in $(seq 1 15); do
 done
 check "refuses to start without the required settings" "false 1" \
   "$(docker inspect -f '{{.State.Running}} {{.State.ExitCode}}' "$name-bad")"
-check "and says which ones are missing"   VITE_MAPTILER_API_KEY "$(docker logs "$name-bad" 2>&1)"
+check "and says which ones are missing"   VITE_GEONODE_REST_URL "$(docker logs "$name-bad" 2>&1)"
 
 docker rm -f "$name-bad" >/dev/null
 docker run -d --name "$name-bad" "${config[@]}" -e VITE_KEYCLOAK_URL=https://keycloak.example "$image" >/dev/null

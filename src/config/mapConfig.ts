@@ -31,14 +31,23 @@ interface BasemapUrlDefinition {
 interface BaseBasemapDefinition {
     id: string;
     titleKey: string;
-    thumbnailUrl: BasemapUrlDefinition;
+    /** Optional preview image; the switcher shows a plain tile without one. */
+    thumbnailUrl?: BasemapUrlDefinition;
 }
 
+/**
+ * Any provider that serves a MapLibre style.json (in-house, MapTiler,
+ * OpenFreeMap, ...). Adding a style is a provider entry plus its style path.
+ */
 interface VectorBasemapDefinition extends BaseBasemapDefinition {
     kind: "vector";
     styleUrl: BasemapUrlDefinition;
+    /** Defaults to `DEFAULT_BASEMAP_FONT_STACK`. */
     fontStackOverride?: string[];
 }
+
+/** The only font stack the app's own glyph endpoint (`/fonts`) serves. */
+const DEFAULT_BASEMAP_FONT_STACK = ["Open Sans Regular"];
 
 interface RasterBasemapDefinition extends BaseBasemapDefinition {
     kind: "raster";
@@ -109,7 +118,8 @@ export interface MapConfiguration {
 export interface ResolvedMapConfiguration {
     initialBasemapId: string;
     basemaps: BasemapOption[];
-    terrain: {
+    /** Undefined when the terrain provider is not configured; the map then has no terrain option. */
+    terrain?: {
         exaggeration: number;
         demSource: RasterDEMSourceSpecification;
         hillshadeSource: RasterSourceSpecification;
@@ -150,6 +160,14 @@ export const mapConfiguration = {
             baseUrl: { environmentVariable: "VITE_INHOUSE_MAP_BASE_URL" },
             apiKey: { environmentVariable: "VITE_INHOUSE_MAP_API_KEY" },
         },
+        // Files shipped in the app's own public folder (e.g. thumbnails a provider does not offer).
+        app: {
+            baseUrl: { value: import.meta.env.BASE_URL },
+        },
+        // Keyless public styles, see https://openfreemap.org/quick_start/
+        openFreeMap: {
+            baseUrl: { value: "https://tiles.openfreemap.org" },
+        },
     },
     basemaps: [
         {
@@ -158,7 +176,6 @@ export const mapConfiguration = {
             titleKey: "map.basemap.inHouseBright",
             styleUrl: { provider: "inHouse", path: "styles/osm-bright.json" },
             thumbnailUrl: { provider: "inHouse", path: "/thumbnails/osmBright.jpg" },
-            fontStackOverride: ["Open Sans Regular"],
         },
         {
             kind: "vector",
@@ -166,7 +183,6 @@ export const mapConfiguration = {
             titleKey: "map.basemap.inHouseNight",
             styleUrl: { provider: "inHouse", path: "styles/osm-night.json" },
             thumbnailUrl: { provider: "inHouse", path: "/thumbnails/osmNight.jpg" },
-            fontStackOverride: ["Open Sans Regular"],
         },
         {
             kind: "raster",
@@ -182,7 +198,6 @@ export const mapConfiguration = {
             titleKey: "map.basemap.dataviz",
             styleUrl: { provider: "maptiler", path: "maps/dataviz-v4/style.json" },
             thumbnailUrl: { provider: "maptiler", path: "maps/dataviz-v4/0/0/0.png" },
-            fontStackOverride: ["Open Sans Regular"],
         },
         {
             kind: "vector",
@@ -190,8 +205,28 @@ export const mapConfiguration = {
             titleKey: "map.basemap.backdrop",
             styleUrl: { provider: "maptiler", path: "maps/backdrop-v4/style.json" },
             thumbnailUrl: { provider: "maptiler", path: "maps/backdrop-v4/0/0/0.png" },
-            fontStackOverride: ["Open Sans Regular"],
-        }
+        },
+        {
+            kind: "vector",
+            id: "openFreeMapLiberty",
+            titleKey: "map.basemap.openFreeMapLiberty",
+            styleUrl: { provider: "openFreeMap", path: "styles/liberty" },
+            thumbnailUrl: { provider: "app", path: "thumbnails/openfreemap-liberty.jpg" },
+        },
+        {
+            kind: "vector",
+            id: "openFreeMapPositron",
+            titleKey: "map.basemap.openFreeMapPositron",
+            styleUrl: { provider: "openFreeMap", path: "styles/positron" },
+            thumbnailUrl: { provider: "app", path: "thumbnails/openfreemap-positron.jpg" },
+        },
+        {
+            kind: "vector",
+            id: "openFreeMapDark",
+            titleKey: "map.basemap.openFreeMapDark",
+            styleUrl: { provider: "openFreeMap", path: "styles/dark" },
+            thumbnailUrl: { provider: "app", path: "thumbnails/openfreemap-dark.jpg" },
+        },
     ],
     terrain: {
         exaggeration: 1,
@@ -249,7 +284,16 @@ export function resolveMapConfiguration(
     return {
         initialBasemapId,
         basemaps,
-        terrain: {
+        terrain: resolveTerrain(configuration, environment),
+    };
+}
+
+function resolveTerrain(
+    configuration: MapConfiguration,
+    environment: Record<string, string | undefined>
+): ResolvedMapConfiguration["terrain"] {
+    try {
+        return {
             exaggeration: configuration.terrain.exaggeration ?? 1,
             demSource: {
                 type: "raster-dem",
@@ -262,8 +306,12 @@ export function resolveMapConfiguration(
                 type: "raster",
                 ...resolveTerrainSource(configuration.terrain.hillshade, configuration, environment),
             },
-        },
-    };
+        };
+    } catch (err) {
+        // Like a basemap with a missing key, terrain is turned off rather than failing map setup.
+        reportDeveloperError("Disabling terrain", err);
+        return undefined;
+    }
 }
 
 function resolveBasemapDefinition(
@@ -275,7 +323,9 @@ function resolveBasemapDefinition(
     const base = {
         id: definition.id,
         title: translate(definition.titleKey),
-        thumbnailUrl: resolveBasemapUrl(definition.thumbnailUrl, providers, environment),
+        thumbnailUrl: definition.thumbnailUrl === undefined
+            ? undefined
+            : resolveBasemapUrl(definition.thumbnailUrl, providers, environment),
     };
 
     if (definition.kind === "vector") {
@@ -283,7 +333,7 @@ function resolveBasemapDefinition(
             ...base,
             kind: "vector",
             styleUrl: resolveBasemapUrl(definition.styleUrl, providers, environment),
-            fontStackOverride: definition.fontStackOverride,
+            fontStackOverride: definition.fontStackOverride ?? DEFAULT_BASEMAP_FONT_STACK,
         };
     }
 

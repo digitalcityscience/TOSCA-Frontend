@@ -17,6 +17,10 @@
                 @click="item.action"
             />
         </UTooltip>
+        <!-- MapContainer moves the basemap switcher here. Teleported so its open row sits above left sidebars (z-40). -->
+        <Teleport v-if="props.side === 'left'" to="body">
+            <div id="tosca-basemap-switcher" class="map-side-frame-basemaps"></div>
+        </Teleport>
     </nav>
 </template>
 
@@ -146,6 +150,14 @@ const rightItems = computed<FrameItem[]>(() => [
 }
 .map-side-frame-right {
     border-left-width: 1px;
+}
+.map-side-frame-basemaps {
+    position: fixed;
+    z-index: 45;
+    left: calc((var(--tosca-map-frame-width) - 2.75rem) / 2);
+    bottom: calc(var(--tosca-app-footer-height) + 0.75rem);
+    width: 2.75rem;
+    height: 2.75rem;
 }
 .map-frame-button {
     width: 2.375rem;

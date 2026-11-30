@@ -26,6 +26,9 @@ describe("map configuration", () => {
             "satellite",
             "dataviz",
             "backdrop",
+            "openFreeMapLiberty",
+            "openFreeMapPositron",
+            "openFreeMapDark",
         ]);
         expect(dataviz).toMatchObject({
             kind: "vector",
@@ -42,6 +45,19 @@ describe("map configuration", () => {
             .toContain("/maps/backdrop-v4/0/0/0.png");
         expect(resolved.basemaps.find(({ id }) => id === "satellite")?.thumbnailUrl)
             .toContain("/maps/satellite/0/0/0.jpg");
+    });
+
+    test("resolves keyless OpenFreeMap styles with app-bundled thumbnails and the app font stack", () => {
+        const resolved = resolveMapConfiguration(mapConfiguration, environment, (key) => key);
+
+        expect(resolved.basemaps.find(({ id }) => id === "openFreeMapPositron")).toEqual({
+            kind: "vector",
+            id: "openFreeMapPositron",
+            title: "map.basemap.openFreeMapPositron",
+            thumbnailUrl: "/thumbnails/openfreemap-positron.jpg",
+            styleUrl: "https://tiles.openfreemap.org/styles/positron",
+            fontStackOverride: ["Open Sans Regular"],
+        });
     });
 
     test("resolves every in-house basemap through the shared provider", () => {
@@ -125,8 +141,8 @@ describe("map configuration", () => {
                 url: "https://api.maptiler.com/tiles/hillshade/tiles.json?key=map%20key",
             },
         });
-        expect(resolved.terrain.demSource.tiles).toBeUndefined();
-        expect(resolved.terrain.hillshadeSource.tiles).toBeUndefined();
+        expect(resolved.terrain?.demSource.tiles).toBeUndefined();
+        expect(resolved.terrain?.hillshadeSource.tiles).toBeUndefined();
     });
 
     test("appends the encoded in-house key to provider URLs", () => {
@@ -195,9 +211,25 @@ describe("map configuration", () => {
         expect(resolved.initialBasemapId).not.toBe("inHouseBright");
     });
 
+    test("runs without a MapTiler key: drops MapTiler basemaps and terrain, keeps OpenFreeMap", () => {
+        vi.spyOn(console, "error").mockImplementation(() => {});
+
+        const resolved = resolveMapConfiguration(mapConfiguration, {}, (key) => key);
+
+        expect(resolved.basemaps.map(({ id }) => id))
+            .toEqual(["openFreeMapLiberty", "openFreeMapPositron", "openFreeMapDark"]);
+        expect(resolved.initialBasemapId).toBe("openFreeMapLiberty");
+        expect(resolved.terrain).toBeUndefined();
+    });
+
     test("throws only when every basemap fails to resolve", () => {
+        vi.spyOn(console, "error").mockImplementation(() => {});
+
         expect(() => resolveMapConfiguration(
-            mapConfiguration,
+            {
+                ...mapConfiguration,
+                basemaps: mapConfiguration.basemaps.filter(({ id }) => !id.startsWith("openFreeMap")),
+            },
             {},
             (key) => key
         )).toThrow("No basemaps could be configured");
