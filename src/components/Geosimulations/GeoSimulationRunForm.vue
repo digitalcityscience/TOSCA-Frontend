@@ -24,49 +24,7 @@
                 <p class="text-sm text-toned">{{ t("geosimulations.newRun.intro") }}</p>
             </div>
 
-            <div class="grid gap-3">
-                <UFormField
-                    v-for="field in fields"
-                    :key="field.name"
-                    :name="field.name"
-                    :label="field.title"
-                    :description="field.description"
-                    :hint="rangeHint(field)"
-                    :error="fieldError(field.name)"
-                    :required="field.required"
-                >
-                    <UInputNumber
-                        v-if="field.kind === 'integer' || field.kind === 'number'"
-                        :model-value="numberOf(field.name)"
-                        class="w-full"
-                        :min="field.minimum"
-                        :max="field.maximum"
-                        :step="field.kind === 'integer' ? 1 : 0.5"
-                        :format-options="{ maximumFractionDigits: field.kind === 'integer' ? 0 : 2 }"
-                        @update:model-value="(value: number | null | undefined) => setValue(field.name, value ?? null)"
-                    />
-                    <USelect
-                        v-else-if="field.kind === 'enum'"
-                        :model-value="values[field.name] as string"
-                        class="w-full"
-                        :items="optionItems(field)"
-                        value-key="value"
-                        @update:model-value="(value: unknown) => setValue(field.name, value as ParameterValue)"
-                    />
-                    <USwitch
-                        v-else-if="field.kind === 'boolean'"
-                        :model-value="values[field.name] === true"
-                        @update:model-value="(value: boolean) => setValue(field.name, value)"
-                    />
-                    <UInput
-                        v-else
-                        :model-value="(values[field.name] as string | null) ?? ''"
-                        class="w-full"
-                        :type="field.kind === 'date' ? 'date' : 'text'"
-                        @update:model-value="(value: string | number) => setValue(field.name, String(value))"
-                    />
-                </UFormField>
-            </div>
+            <SchemaFormFields :fields="fields" :values="values" :errors="fieldErrors" :layers="referenceLayers" @update="setValue" />
 
             <details class="advanced">
                 <summary class="cursor-pointer text-sm font-semibold text-highlighted">{{ t("geosimulations.newRun.advanced") }}</summary>
@@ -127,7 +85,7 @@
 </template>
 
 <script setup lang="ts">
-import { computed, reactive, ref, watch } from "vue";
+import { computed, onBeforeUnmount, reactive, ref, watch } from "vue";
 import { useI18n } from "vue-i18n";
 import { useRouter } from "vue-router";
 import {
@@ -137,7 +95,6 @@ import {
 } from "@store/geosimulation";
 import {
     initialParameterValues,
-    type ParameterField,
     type ParameterProblem,
     type ParameterValue,
     parameterFields,
@@ -149,11 +106,27 @@ import { rememberRun } from "@helpers/simulationMyRuns";
 import { runAccessDenial } from "@helpers/simulationRunAccess";
 import { useAuth } from "../../auth/session";
 import { formatNumber } from "@helpers/simulationFormat";
+import SchemaFormFields from "@components/Base/SchemaFormFields.vue";
+import type { MapReferenceLayer } from "@components/Map/Input/useMapInputTool";
+import { useMapStore } from "@store/map";
+import {
+    addReferenceLayer,
+    buildSimulationSource,
+    buildSimulationStyleLayers,
+    hasReferenceData,
+    msUntilRefresh,
+    referenceLayersOwner,
+    simulationSourceId,
+    removeSimulationRunLayers,
+    waitForMapStyle,
+} from "@helpers/geosimulationLayers";
+import { reportDeveloperError } from "@helpers/userFacingError";
 
 const props = defineProps<{ modelId: string }>();
 const { t, locale } = useI18n();
 const router = useRouter();
 const geosimulation = useGeosimulationStore();
+const mapStore = useMapStore();
 
 const model = ref<SimulationModelDetail>();
 const auth = useAuth();
@@ -178,11 +151,6 @@ const canCompareConstruction = computed(() =>
     fields.value.some((field) => field.name === "construction" && field.kind === "boolean")
 );
 
-function numberOf(name: string): number | undefined {
-    const value = values[name];
-    return typeof value === "number" ? value : undefined;
-}
-
 function setValue(name: string, value: ParameterValue): void {
     values[name] = value;
     // A changed field drops its old error until the next submit.
@@ -201,24 +169,82 @@ function reset(): void {
     otherErrors.value = [];
 }
 
-function optionItems(field: ParameterField): Array<{ label: string; value: string | number | boolean }> {
-    return (field.options ?? []).map((option) => ({ label: String(option).replaceAll("_", " "), value: option }));
-}
-
-function rangeHint(field: ParameterField): string | undefined {
-    if (field.minimum === undefined || field.maximum === undefined) return undefined;
-    return t("geosimulations.newRun.range", {
-        min: formatNumber(field.minimum, locale.value),
-        max: formatNumber(field.maximum, locale.value),
-    });
-}
-
 function fieldError(name: string): string | undefined {
     const problem = problems.value[name];
     if (problem !== undefined) {
         return t(`geosimulations.newRun.problem.${problem.code}`, "limit" in problem ? { limit: formatNumber(problem.limit, locale.value) } : {});
     }
     return serverErrors.value[name];
+}
+const fieldErrors = computed(() => Object.fromEntries(fields.value.map((field) => [field.name, fieldError(field.name)])));
+
+/** Reference layers the form's `feature-select` / `feature-edits` inputs use, shown on the map while the form is open. */
+const referenceLayers = ref<Record<string, MapReferenceLayer>>({});
+const shownReferences = ref<string>();
+let unmounted = false;
+
+let referenceRefreshTimer: ReturnType<typeof setTimeout> | undefined;
+
+/** The used reference layers that have data (the others show "not available" in their input). */
+function drawableReferences(detail: SimulationModelDetail) {
+    const used = new Set(fields.value.map((field) => field.layer).filter((id) => id !== undefined && id !== ""));
+    return (detail.reference_layers ?? []).filter((layer) => used.has(layer.id)).filter(hasReferenceData);
+}
+
+/** Milliseconds until the first presigned tiles URL needs refreshing (see `msUntilRefresh`). */
+function referenceRefreshDelay(detail: SimulationModelDetail): number | undefined {
+    const delays = drawableReferences(detail).map((layer) => msUntilRefresh(layer.tiles_url_expires_at)).filter((ms) => ms !== undefined);
+    return delays.length > 0 ? Math.min(...delays) : undefined;
+}
+
+/** Re-fetch the model before its tiles URLs expire and point the sources at the fresh ones. */
+function scheduleReferenceRefresh(detail: SimulationModelDetail): void {
+    if (referenceRefreshTimer !== undefined) clearTimeout(referenceRefreshTimer);
+    const delay = referenceRefreshDelay(detail);
+    if (delay === undefined) return;
+    referenceRefreshTimer = setTimeout(() => {
+        geosimulation.loadModel(detail.id).then((fresh) => {
+            if (unmounted || shownReferences.value !== fresh.id) return;
+            for (const layer of drawableReferences(fresh)) {
+                mapStore.map?.getSource(simulationSourceId(referenceLayersOwner(fresh.id), layer.id))?.setUrl?.(buildSimulationSource({ url: layer.tiles_url }).url);
+            }
+            scheduleReferenceRefresh(fresh);
+        }).catch((error: unknown) => reportDeveloperError("Refreshing simulation reference layer URLs", error));
+    }, delay);
+}
+
+async function showReferenceLayers(detail: SimulationModelDetail): Promise<void> {
+    if (drawableReferences(detail).length === 0 || mapStore.map === undefined) return;
+    try {
+        // An expired presigned URL (form opened from a stale model) is fetched again first.
+        const fresh = referenceRefreshDelay(detail) === 0 ? await geosimulation.loadModel(detail.id) : detail;
+        await waitForMapStyle(mapStore.map);
+        if (unmounted || model.value?.id !== detail.id) return;
+        shownReferences.value = detail.id;
+        referenceLayers.value = Object.fromEntries(drawableReferences(fresh).map((layer) => {
+            const sourceId = addReferenceLayer(mapStore, detail.id, layer);
+            return [layer.id, {
+                sourceId,
+                sourceLayer: layer.source_layer,
+                layerIds: buildSimulationStyleLayers({ style: layer.style, source_layer: layer.source_layer }, sourceId).map((style) => style.id),
+                idProperty: layer.idProperty,
+                geometryType: layer.geometryType,
+                editable: layer.editable,
+                bounds: layer.bounds,
+            }];
+        }));
+        scheduleReferenceRefresh(fresh);
+    } catch (error) {
+        reportDeveloperError("Showing simulation reference layers", error);
+    }
+}
+
+async function hideReferenceLayers(): Promise<void> {
+    if (referenceRefreshTimer !== undefined) clearTimeout(referenceRefreshTimer);
+    const modelId = shownReferences.value;
+    referenceLayers.value = {};
+    shownReferences.value = undefined;
+    if (modelId !== undefined && mapStore.map !== undefined) await removeSimulationRunLayers(mapStore, referenceLayersOwner(modelId));
 }
 
 /** Start one run, or (``construction``) the same run without and with construction sites. */
@@ -227,7 +253,7 @@ async function submit(mode: "run" | "construction"): Promise<void> {
     serverErrors.value = {};
     submitError.value = "";
     otherErrors.value = [];
-    problems.value = validateParameterValues(fields.value, values);
+    problems.value = validateParameterValues(fields.value, values, referenceLayers.value);
     if (Object.keys(problems.value).length > 0) return;
     submitting.value = mode;
     const parameters = submittedParameters(values);
@@ -289,14 +315,20 @@ watch(() => props.modelId, async (modelId) => {
     loading.value = true;
     loadFailed.value = false;
     try {
+        await hideReferenceLayers();
         model.value = await geosimulation.loadModel(modelId);
         reset();
+        void showReferenceLayers(model.value);
     } catch {
         loadFailed.value = true;
     } finally {
         loading.value = false;
     }
 }, { immediate: true });
+onBeforeUnmount(() => {
+    unmounted = true;
+    void hideReferenceLayers();
+});
 </script>
 
 <style scoped>

@@ -65,6 +65,13 @@
                 :caption="presentation.output.title"
             />
 
+            <figure v-for="image in imageOutputs" :key="image.id" class="grid gap-2">
+                <a :href="image.url" target="_blank" rel="noopener">
+                    <img :src="image.url" :alt="image.title" class="w-full rounded-md border border-default" loading="lazy" />
+                </a>
+                <figcaption class="text-sm text-toned">{{ image.title }}</figcaption>
+            </figure>
+
             <section v-if="comparisons.length > 0" class="grid gap-2">
                 <h3 class="text-sm font-semibold text-highlighted">{{ t("geosimulations.comparedIn") }}</h3>
                 <ul class="grid gap-1">
@@ -111,6 +118,7 @@ import SimulationMapLayerList from "./SimulationMapLayerList.vue";
 import SimulationOutputView from "./SimulationOutputView.vue";
 import { useMapStore } from "@store/map";
 import {
+    isImageOutput,
     isRunInProgress,
     isTableOutput,
     isTripsOutput,
@@ -164,6 +172,7 @@ const elapsed = computed(() => {
 });
 
 const mapOutputs = computed(() => (run.value?.outputs ?? []).filter(isVectorLayerOutput));
+const imageOutputs = computed(() => (run.value?.outputs ?? []).filter(isImageOutput).sort((a, b) => a.display_order - b.display_order));
 const tripsOutput = computed(() => run.value?.outputs.find(isTripsOutput));
 const kpiRows = computed(() => (run.value ? simulationKpiRows(run.value, locale.value) : []));
 const otherTables = computed(() => (run.value?.outputs ?? []).filter(isTableOutput).filter((table) => table.role !== "kpis"));

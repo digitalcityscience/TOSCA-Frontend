@@ -81,6 +81,39 @@ export interface SimulationModelDetail extends SimulationModelListItem {
     runs: SimulationRunSummary[];
     /** Comparisons of two of the model's runs; absent from backends before Task 12.10. */
     comparisons?: SimulationComparisonSummary[];
+    /** What a run will produce (`x-tosca.outputs`, simulation profile 1); absent on older backends. */
+    expected_outputs?: SimulationExpectedOutput[];
+    /** Data a run form may select from or edit (`x-tosca.referenceLayers` + how to draw it); absent on older backends. */
+    reference_layers?: SimulationReferenceLayer[];
+}
+
+/** One `x-tosca.outputs` entry. */
+export interface SimulationExpectedOutput {
+    role: string;
+    kind: string;
+    title: string;
+    required?: boolean;
+}
+
+/**
+ * One `x-tosca.referenceLayers` entry plus what the UI needs to draw it from
+ * the model's reference run (a PMTiles file like a `vector_layer` output).
+ */
+export interface SimulationReferenceLayer {
+    id: string;
+    title: string;
+    /** Feature attribute that identifies a feature (sent as ids in `feature-select` / change sets). */
+    idProperty: string;
+    geometryType: string;
+    /** Absent: select only. `properties` is the JSON Schema (type object) of editable attributes. */
+    editable?: { create?: boolean; delete?: boolean; properties?: Record<string, unknown> };
+    /** `null` (and `style` empty) while the model has no imported reference data. Presigned. */
+    tiles_url: string | null;
+    tiles_url_expires_at?: string | null;
+    source_layer: string | null;
+    style: SimulationStyleLayer[];
+    legend: SimulationLegend | null;
+    bounds: SimulationBounds | null;
 }
 
 export interface SimulationRunRef {
@@ -389,6 +422,10 @@ export function isTripsOutput(output: SimulationOutput): output is SimulationTri
 
 export function isTableOutput(output: SimulationOutput): output is SimulationTableOutput {
     return output.kind === "table";
+}
+
+export function isImageOutput(output: SimulationOutput): output is SimulationImageOutput {
+    return output.kind === "image";
 }
 
 /** Pick a label for the UI language, falling back to English, then to the raw value. */

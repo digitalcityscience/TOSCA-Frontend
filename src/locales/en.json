@@ -909,7 +909,19 @@
         "minimum": "At least {limit}",
         "maximum": "At most {limit}",
         "option": "Choose one of the options",
-        "date": "Enter a date"
+        "date": "Enter a date",
+        "dateTime": "Enter a date and time",
+        "geometry": "Draw an allowed shape",
+        "bbox": "Draw a valid area",
+        "maxItems": "At most {limit} features",
+        "changeSet": "The edits are incomplete",
+        "areaTooLarge": "The area may be at most {limit} km²",
+        "outsideBounds": "The edit area lies outside the model's data",
+        "maxEdits": "At most {limit} edits",
+        "editProperties": "Some attribute values are not allowed",
+        "geometryType": "New features have the wrong geometry type",
+        "outsideArea": "New features must lie inside the edit area",
+        "outsideStudyArea": "The edit area must lie inside the study area"
       },
       "constructionTitle": "Construction impact",
       "constructionHelp": "Run the same cyclists twice, without and with the construction sites active on the date, and compare who reroutes and where traffic shifts.",
@@ -935,6 +947,71 @@
       "organization": "Organization only",
       "private": "Only you",
       "link": "Anyone with the link"
+    },
+    "expectedOutputs": "What a run produces",
+    "outputKind": {
+      "vector_layer": "Map layer",
+      "trips": "Replay",
+      "table": "Table",
+      "image": "Image"
     }
+  },
+  "mapInput": {
+    "done": "Done",
+    "clear": "Clear",
+    "nothingDrawn": "Nothing drawn yet.",
+    "featureCount": "No shapes | One shape | {count} shapes",
+    "layerUnavailable": "Reference data for this input is not available yet.",
+    "zoomIn": "Zoom in to level {zoom} to use this tool.",
+    "draw": {
+      "point": "Point",
+      "linestring": "Line",
+      "polygon": "Area",
+      "rectangle": "Draw box"
+    },
+    "select": {
+      "start": "Select on map",
+      "count": "{count} of at most {max} selected",
+      "selected": "Selected features",
+      "remove": "Remove {id}"
+    },
+    "edits": {
+      "step1": "1. Draw the edit area",
+      "step2": "2. Edit inside the area",
+      "drawArea": "Draw edit area",
+      "redrawArea": "Redraw area (clears edits)",
+      "areaSize": "{km2} km² of at most {max} km²",
+      "areaTooLarge": "The area is larger than {max} km². Draw a smaller one.",
+      "tools": "Edit tools",
+      "tool": {
+        "select": "Select feature",
+        "connect": "Connect nodes",
+        "removeNode": "Remove node"
+      },
+      "help": {
+        "select": "Click a feature to change its attributes or delete it.",
+        "connect": "Click two line ends to connect them with a new line.",
+        "removeNode": "Click a line end to delete all lines ending there."
+      },
+      "newAttributes": "Attributes of new lines",
+      "selected": "Feature {id}",
+      "apply": "Apply",
+      "delete": "Delete feature",
+      "cancel": "Cancel",
+      "count": "{count} of at most {max} edits",
+      "undo": "Undo",
+      "undoEdit": "Undo: {edit}",
+      "tooMany": "At most {max} edits per run.",
+      "outsideArea": "Click inside the edit area.",
+      "noNode": "No line end near this point.",
+      "fixAttributes": "Fix the attributes of new lines first.",
+      "describe": {
+        "delete": "Deleted {ids}",
+        "update": "Changed {attributes} of {id}",
+        "create": "New line"
+      },
+      "areaOutsideStudy": "The edit area must lie inside the study area. Draw it again."
+    },
+    "outsideStudyArea": "Click inside the study area."
   }
 }

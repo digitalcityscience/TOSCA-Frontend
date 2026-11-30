@@ -4,6 +4,7 @@ import type { LayerObjectWithAttributes, MapLibreLayerTypes } from "@store/map";
 import type {
     SimulationBounds,
     SimulationOutput,
+    SimulationReferenceLayer,
     SimulationRunDetail,
     SimulationVectorLayerOutput,
 } from "@store/geosimulation";
@@ -74,7 +75,7 @@ interface SimulationMapStore {
 export function addSimulationOutputLayer(
     mapStore: SimulationMapStore,
     run: Pick<SimulationRunDetail, "id" | "labels">,
-    output: SimulationVectorLayerOutput
+    output: Pick<SimulationVectorLayerOutput, "id" | "role" | "title" | "url" | "style" | "source_layer" | "legend" | "bounds">
 ): LayerObjectWithAttributes | undefined {
     const sourceId = simulationSourceId(run.id, output.id);
     const existing = mapStore.layersOnMap.find((layer) => layer.source === sourceId);
@@ -110,6 +111,36 @@ export function addSimulationOutputLayer(
         if (mapStore.map.getSource(sourceId) !== undefined) mapStore.map.removeSource(sourceId);
         throw error;
     }
+}
+
+/** The reference layer has imported data to draw (else the form shows "not available"). */
+export function hasReferenceData(layer: SimulationReferenceLayer): layer is SimulationReferenceLayer & { tiles_url: string; source_layer: string } {
+    return layer.tiles_url !== null && layer.source_layer !== null && layer.style.length > 0;
+}
+
+/** Owner id of a model's reference layers on the map (they are listed like run outputs). */
+export function referenceLayersOwner(modelId: string): string {
+    return `reference:${modelId}`;
+}
+
+/** Show a model's reference layer (PMTiles of its reference run); returns its source id. */
+export function addReferenceLayer(
+    mapStore: SimulationMapStore,
+    modelId: string,
+    layer: SimulationReferenceLayer & { tiles_url: string; source_layer: string }
+): string {
+    const owner = referenceLayersOwner(modelId);
+    addSimulationOutputLayer(mapStore, { id: owner, labels: {} }, {
+        id: layer.id,
+        role: layer.id,
+        title: layer.title,
+        url: layer.tiles_url,
+        style: layer.style,
+        source_layer: layer.source_layer,
+        legend: layer.legend,
+        bounds: layer.bounds,
+    });
+    return simulationSourceId(owner, layer.id);
 }
 
 export function simulationLayersOfRun(mapStore: Pick<SimulationMapStore, "layersOnMap">, runId: string): LayerObjectWithAttributes[] {

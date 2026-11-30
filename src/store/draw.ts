@@ -1,12 +1,12 @@
 import { defineStore, acceptHMRUpdate } from "pinia"
-import { TerraDraw, TerraDrawLineStringMode, TerraDrawMapLibreGLAdapter, TerraDrawPointMode, TerraDrawPolygonMode, TerraDrawSelectMode } from "terra-draw"
+import { TerraDraw, TerraDrawLineStringMode, TerraDrawMapLibreGLAdapter, TerraDrawPointMode, TerraDrawPolygonMode, TerraDrawRectangleMode, TerraDrawSelectMode } from "terra-draw"
 import { ref } from "vue";
 import { type GeoJSONSourceParams, type LayerParams, useMapStore } from "./map";
 import { type Map } from "maplibre-gl"
 import { type Feature, type FeatureCollection } from "@helpers/geojson";
 import { useToast } from "@helpers/toast";
 
-export type DrawMode = "point" | "linestring" | "polygon" | "select" | "static";
+export type DrawMode = "point" | "linestring" | "polygon" | "rectangle" | "select" | "static";
 type DrawTypes = Array<{ mode: string, name: DrawMode }>
 export const useDrawStore = defineStore("draw", () => {
     const mapStore = useMapStore()
@@ -31,7 +31,7 @@ export const useDrawStore = defineStore("draw", () => {
     function initializeTerraDraw(map: Map, modes: DrawMode[]): TerraDraw {
         console.log("Initializing TerraDraw")
         try {
-            const selectedModes: Array<TerraDrawPointMode | TerraDrawLineStringMode | TerraDrawPolygonMode | TerraDrawSelectMode> = [];
+            const selectedModes: Array<TerraDrawPointMode | TerraDrawLineStringMode | TerraDrawPolygonMode | TerraDrawRectangleMode | TerraDrawSelectMode> = [];
             const draggableFeatureConfig = {
                 feature: {
                     draggable: true,
@@ -57,6 +57,9 @@ export const useDrawStore = defineStore("draw", () => {
                         break;
                     case "polygon":
                         selectedModes.push(new TerraDrawPolygonMode());
+                        break;
+                    case "rectangle":
+                        selectedModes.push(new TerraDrawRectangleMode());
                         break;
                     case "select":
                         selectedModes.push(new TerraDrawSelectMode({
@@ -115,7 +118,7 @@ export const useDrawStore = defineStore("draw", () => {
                 } else if (mode === "static") {
                     drawOnProgress.value = false;
                     editOnProgress.value = false;
-                } else if (mode === "point" || mode === "linestring" || mode === "polygon") {
+                } else if (mode === "point" || mode === "linestring" || mode === "polygon" || mode === "rectangle") {
                     drawOnProgress.value = true;
                     editOnProgress.value = false;
                 }
