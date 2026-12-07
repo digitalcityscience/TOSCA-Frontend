@@ -29,7 +29,7 @@
     "@editorjs/image": "^2.10.3",
     "@editorjs/list": "^2.0.9",
     "@editorjs/quote": "^2.7.6",
-    "@intlify/unplugin-vue-i18n": "^11.2.4",
+    "@intlify/unplugin-vue-i18n": "^11.2.9",
     "@loaders.gl/3d-tiles": "^4.4.4",
     "@loaders.gl/core": "^4.4.4",
     "@loaders.gl/gis": "^4.5.2",
@@ -80,5 +80,10 @@
     "vite": "^7.1.12",
     "vitest": "^4.0.1",
     "vue-tsc": "3.3.8"
+  },
+  "overrides": {
+    "@loaders.gl/compression": {
+      "fflate": "0.7.5"
+    }
   }
 }
