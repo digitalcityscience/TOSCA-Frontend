@@ -1,0 +1,209 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>GeoStory block to scene change</title>
+<style>
+
+:root{
+  --bg:#ffffff;--surface:#f6f7f8;--border:#d9dde2;--border-strong:#aab1b9;--text:#1c2024;--text-secondary:#5f6b76;--accent:#0f766e;
+  --teal-fill:#e1f5ee;--teal-line:#0f6e56;--teal-th:#085041;
+  --purple-fill:#eeedfe;--purple-line:#534ab7;--purple-th:#3c3489;
+  --coral-fill:#faece7;--coral-line:#993c1d;--coral-th:#712b13;
+}
+@media (prefers-color-scheme: dark){:root{
+  --bg:#14171a;--surface:#1d2226;--border:#343b42;--border-strong:#56606a;--text:#e8ebee;--text-secondary:#9aa5b1;--accent:#2dd4bf;
+  --teal-fill:#04342c;--teal-line:#5dcaa5;--teal-th:#9fe1cb;
+  --purple-fill:#26215c;--purple-line:#afa9ec;--purple-th:#cecbf6;
+  --coral-fill:#4a1b0c;--coral-line:#f0997b;--coral-th:#f5c4b3;
+}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--text);font:16px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif}
+main{max-width:760px;margin:0 auto;padding:20px 16px 32px}
+h1{font-size:24px;line-height:1.25;margin:0 0 6px}
+.lead{margin:0 0 12px;color:var(--text-secondary)}
+details{margin:0 0 14px;font-size:14px;color:var(--text-secondary)}
+summary{cursor:pointer;color:var(--accent);font-weight:600}
+details ul{margin:6px 0 0;padding-left:20px}
+.sr-only{position:absolute;width:1px;height:1px;margin:-1px;padding:0;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap;border:0}
+button{font:inherit;font-size:14px;color:var(--text);background:var(--surface);border:1px solid var(--border);border-radius:8px;padding:6px 12px;cursor:pointer}
+button:hover{border-color:var(--accent)}
+button:focus-visible,input:focus-visible,summary:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+button[aria-pressed="true"]{background:var(--accent);border-color:var(--accent);color:var(--bg)}
+.controls{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin:0 0 10px}
+.speed{display:flex;align-items:center;gap:8px;font-size:13px;color:var(--text-secondary);margin-left:auto}
+.speed input{width:110px;accent-color:var(--accent)}
+#spo{min-width:32px}
+.legend{display:flex;gap:16px;flex-wrap:wrap;font-size:12px;color:var(--text-secondary);margin:0 0 6px}
+.legend svg{vertical-align:-1px}
+.diagram{overflow-x:auto}
+.diagram svg{display:block;width:100%;min-width:560px;height:auto}
+.box{fill:var(--surface);stroke:var(--border-strong);stroke-width:.5}
+.th{font-size:14px;font-weight:500;fill:var(--text)}
+.ts{font-size:12px;fill:var(--text-secondary)}
+.c-teal rect{fill:var(--teal-fill);stroke:var(--teal-line)}.c-teal .th{fill:var(--teal-th)}.c-teal .ts{fill:var(--teal-line)}
+.c-purple rect{fill:var(--purple-fill);stroke:var(--purple-line)}.c-purple .th{fill:var(--purple-th)}.c-purple .ts{fill:var(--purple-line)}
+.c-coral rect{fill:var(--coral-fill);stroke:var(--coral-line)}.c-coral .th{fill:var(--coral-th)}.c-coral .ts{fill:var(--coral-line)}
+#log{min-height:330px;margin-top:8px}
+.row{display:grid;grid-template-columns:200px minmax(0,1fr);gap:10px;font-size:13px;padding:6px 0;border-bottom:.5px solid var(--border)}
+.row .dot{display:inline-block;width:8px;height:8px;border-radius:50%;margin-right:8px}
+.row code{font-size:12px;overflow-wrap:anywhere}
+.row .note{color:var(--text-secondary);font-size:12px}
+footer{margin-top:16px;font-size:12px;color:var(--text-secondary)}
+footer p{margin:0 0 4px}
+@media (max-width:520px){.row{grid-template-columns:minmax(0,1fr);gap:2px}.speed{margin-left:0}}
+</style>
+</head>
+<body>
+<main>
+<h1>GeoStory block to scene change</h1>
+<p class="lead">How scrolling a GeoStory in the web app, or clicking a scene in its progress list, switches the map to that scene: the text on the left, the code in the middle, the map on the right.</p>
+<details open><summary>How to read this</summary>
+<ul>
+<li>Press a scenario button. Each step lights the part of the code that acts, moves a dot, and adds a row to the log with the real function behind it. The story text scrolls inside its frame; the dashed line is the trigger line.</li>
+<li>The active scene is the last anchor at or above the trigger line. The anchors are drawn as bars, but a real anchor has zero height. The line sits in the middle of the frame and slides toward the top and bottom edge near the ends of the content, so every anchor can be reached (watch it near the end of the scroll).</li>
+<li>With <code>prefers-reduced-motion: reduce</code> the camera jumps (<code>jumpTo</code>, or <code>fitBounds</code> with duration 0) and a progress-list click scrolls without smooth animation. This page then starts paused: use Step.</li>
+<li>Scene names, layer groups and camera methods are example data. The TOSCA backend is one box: it only supplies layer details, cached per story. Timings are compressed; the slider and Pause change the pace.</li>
+</ul></details>
+<h2 class="sr-only">Animated flow from the story text and the scene progress list through the web app code to the map, with a log naming the function behind each step.</h2>
+<div class="controls">
+<button type="button" data-s="next" aria-pressed="false">Scroll to the next scene</button>
+<button type="button" data-s="fast" aria-pressed="false">Fast scroll past two scenes</button>
+<button type="button" data-s="click" aria-pressed="false">Click a scene in the progress list</button>
+<button type="button" id="pp" aria-pressed="false">Pause</button>
+<button type="button" id="st">Step</button>
+<button type="button" id="rs">Reset</button>
+<label class="speed">Speed
+<input type="range" id="sp" min="0.4" max="2" step="0.1" value="1" oninput="SP=+this.value;spo.textContent=SP.toFixed(1)+'x'">
+<span id="spo">1.0x</span></label>
+</div>
+<div class="legend">
+<span><svg width="12" height="12" aria-hidden="true"><circle cx="6" cy="6" r="5" fill="#1D9E75"/></svg> Request moving between parts (colour is the scene)</span>
+<span><svg width="12" height="12" aria-hidden="true"><rect x="1" y="3" width="10" height="6" rx="2" fill="none" stroke="var(--accent)" stroke-width="2"/></svg> Part acting now</span>
+<span><svg width="12" height="12" aria-hidden="true"><line x1="0" y1="6" x2="12" y2="6" stroke="var(--accent)" stroke-dasharray="3 2"/></svg> Trigger line</span>
+</div>
+<div class="diagram">
+<svg viewBox="0 0 680 400" role="img">
+<title>From story scroll or progress click to a map scene change</title>
+<desc>The story text scrolls past a trigger line. The scroll helper, the scene store, the scene helpers and the map store act in turn, and the map shows the new scene's layer group and camera.</desc>
+<defs><clipPath id="vp"><rect x="8" y="40" width="170" height="300"/></clipPath></defs>
+<text class="ts" x="8" y="28">Story text (scrolls)</text>
+<text class="ts" x="200" y="20">Web app code</text>
+<text class="ts" x="480" y="28">Map</text>
+<g fill="none" stroke="var(--border-strong)" stroke-width="1"><path d="M190 52V370"/><path d="M452 52V372"/></g>
+<rect class="box" x="8" y="40" width="170" height="300" rx="6"/>
+<g clip-path="url(#vp)"><g id="content"></g>
+<line id="tl" x1="8" x2="178" y1="190" y2="190" stroke="var(--accent)" stroke-width="1.5" stroke-dasharray="5 3"/>
+<text class="ts" id="tlt" x="172" y="186" text-anchor="end" fill="var(--accent)">trigger line</text></g>
+<text class="ts" x="8" y="351">Progress list</text>
+<g id="prog"></g>
+<g id="boxes"></g>
+<g class="c-purple"><rect id="b-panel" x="480" y="40" width="192" height="300" rx="8" stroke-width="0.5"/>
+<text class="th" x="576" y="62" text-anchor="middle">Map</text>
+<text class="ts" x="492" y="90">Active scene (activeSceneId)</text>
+<text class="th" id="mA" x="492" y="108"></text>
+<text class="ts" x="492" y="138">Requested (targetSceneId)</text>
+<text class="th" id="mT" x="492" y="156"></text>
+<text class="ts" x="492" y="186">Layer groups on the map</text>
+<text class="th" id="mG1" x="492" y="204"></text><text class="th" id="mG2" x="492" y="222"></text>
+<text class="ts" x="492" y="252">Camera</text>
+<text class="th" id="mC" x="492" y="270"></text>
+<text class="ts" x="492" y="300">Caption component</text>
+<text class="th" id="mK" x="492" y="318"></text></g>
+<g id="tok"></g>
+</svg>
+</div>
+<div id="log" role="log" aria-live="off"></div>
+<footer>
+<p>Explains the section "Scenes and scroll behavior" of <a href="../architecture/content.md">Content</a>. The data model of scenes is drawn in the TOSCA backend docs; this page shows only the browser side.</p>
+</footer>
+</main>
+<script>
+const NS='http://www.w3.org/2000/svg',$=i=>document.getElementById(i);
+let PAUSED=matchMedia('(prefers-reduced-motion: reduce)').matches,SP=1,RUN=0,NEXT=null;
+const REDUCED=PAUSED,spo=$('spo'),pp=$('pp'),log=$('log');
+function paintPause(){pp.textContent=PAUSED?'Play':'Pause';pp.setAttribute('aria-pressed',PAUSED)}
+pp.onclick=()=>{PAUSED=!PAUSED;paintPause();if(!PAUSED&&NEXT){const r=NEXT;NEXT=null;r()}};paintPause();
+$('st').onclick=()=>{if(!PAUSED){PAUSED=true;paintPause()}if(NEXT){const r=NEXT;NEXT=null;r()}};
+const SC={A:{n:'Scene A',c:'#1D9E75',y:40,mv:'flyTo'},B:{n:'Scene B',c:'#7F77DD',y:340,mv:'flyTo'},C:{n:'Scene C',c:'#D85A30',y:640,mv:'fitBounds'},D:{n:'Scene D (no anchor)',c:'#888780',mv:'easeTo'}};
+const H=300,CH=900,MAX=CH-H;
+// Same rules as triggerLineOffset and scrollTopForAnchor in sceneScrollSync.ts.
+function tl(s){const y=Math.min(Math.max(s,0),MAX),r=MAX-y;if(y<H/2)return y;return r<H/2?H-r:H/2}
+function sta(off){const p=y=>y+tl(y)>=off;if(!p(MAX))return MAX;let lo=0,hi=MAX;while(hi-lo>0.5){const m=(lo+hi)/2;p(m)?hi=m:lo=m}return Math.min(Math.ceil(hi)+1,MAX)}
+function el(t,a,p){const e=document.createElementNS(NS,t);for(const k in a)e.setAttribute(k,a[k]);(p||document.querySelector('svg')).appendChild(e);return e}
+function tx(p,x,y,s,c,t){const e=el('text',{x,y,class:c,'text-anchor':'middle'},p);e.textContent=t;return e}
+const content=$('content');
+for(let y=62,i=0;y<CH;y+=34,i++)if(![40,340,640].some(a=>Math.abs(y+11-a)<26))el('rect',{x:16,y,width:i%3?112:154,height:22,rx:4,fill:'var(--border)'},content);
+for(const k of['A','B','C']){const s=SC[k];el('rect',{x:16,y:s.y-10,width:154,height:20,rx:4,fill:s.c,'fill-opacity':.3,stroke:s.c},content);tx(content,93,s.y+4,0,'ts',s.n+' anchor')}
+let S=0;
+function paintScroll(){content.setAttribute('transform','translate(0,'+(40-S)+')');const y=40+tl(S);$('tl').setAttribute('y1',y);$('tl').setAttribute('y2',y);$('tlt').setAttribute('y',y-4)}
+const P_SY='src/core/helpers/sceneScrollSync.ts',P_ST='src/store/geostoryScenes.ts',P_HE='src/core/helpers/geostoryScenes.ts',P_DE='src/components/Geostories/GeoStoryDetail.vue',P_PR='src/components/Geostories/GeoStorySceneProgress.vue';
+const BX={detail:['GeoStoryDetail.vue','onActivate, selectScene',30],sync:['sceneScrollSync.ts','evaluate, schedule',90],store:['useGeostorySceneStore','src/store/geostoryScenes.ts',150],help:['helpers/geostoryScenes.ts','manifestFor, sceneCameraMove',210],map:['useMapStore','addMapGroup, deleteMapLayer',270],back:['TOSCA backend','Layer details and styles',350]};
+for(const k in BX){const[a,b,y]=BX[k],g=el('g',{class:k=='back'?'':'c-teal'},$('boxes'));const r=el('rect',{id:'b-'+k,class:'box',x:200,y,width:240,height:44,rx:8,'stroke-width':.5},g);if(k=='back')r.setAttribute('stroke-dasharray','4 4');tx(g,320,y+19,0,'th',a);tx(g,320,y+35,0,'ts',b)}
+const PB={};['A','B','C','D'].forEach((k,i)=>{const g=el('g',{},$('prog'));PB[k]=el('rect',{x:8+i*44,y:356,width:38,height:30,rx:6,class:'box'},g);tx(g,27+i*44,375,0,'th',k)});
+const M={};
+function paint(){$('mA').textContent=M.active?SC[M.active].n:'(none yet)';$('mT').textContent=M.tgt?SC[M.tgt].n:'-';
+for(let i=0;i<2;i++){const e=$('mG'+(i+1)),g=M.groups[i];e.textContent=g?'Group: '+SC[g].n:(i?'':'(empty)');if(g)e.setAttribute('fill',SC[g].c)}
+$('mC').textContent=M.cam;$('mK').textContent=M.cap;
+for(const k in PB){PB[k].style.stroke=k==M.tgt?'var(--accent)':'';PB[k].style.strokeWidth=k==M.tgt?2:''}}
+function hl(k){document.querySelectorAll('#boxes rect,#b-panel').forEach(r=>{r.style.stroke='';r.style.strokeWidth=''});for(const id of[].concat(k)){const r=$('b-'+id)||PB[id];if(!r)continue;r.style.stroke='var(--accent)';r.style.strokeWidth=2}}
+function init(s,m){RUN++;NEXT=null;S=s||0;Object.assign(M,{active:'A',tgt:'A',groups:['A'],cam:'flyTo Scene A',cap:'Scene A title'},m||{});paintScroll();paint();hl([]);$('tok').replaceChildren();log.replaceChildren()}
+function say(c,who,call,note){const row=document.createElement('div');row.className='row';const a=document.createElement('div'),b=document.createElement('span');b.className='dot';b.style.background=c;a.append(b,who);
+const d=document.createElement('div'),code=document.createElement('code'),n=document.createElement('div');code.textContent=call;n.className='note';n.textContent=note;n.style.whiteSpace='pre-line';d.append(code,n);row.append(a,d);log.insertBefore(row,log.firstChild);while(log.children.length>6)log.lastChild.remove()}
+const sleep=ms=>new Promise(r=>setTimeout(r,ms));
+function frames(ms,fn,id){return new Promise((res,rej)=>{const t0=performance.now();(function f(t){if(id!==RUN)return rej('x');const k=Math.min(1,(t-t0)*SP/ms);fn(k);k<1?requestAnimationFrame(f):res()})(t0)})}
+let TK;
+async function mv(c,p){const id=RUN;TK=TK&&TK.isConnected?TK:el('circle',{r:6},$('tok'));TK.setAttribute('fill',c);
+for(let i=1;i<p.length;i++){const a=p[i-1],b=p[i],d=Math.hypot(b[0]-a[0],b[1]-a[1]);await frames(d*7+60,k=>{TK.setAttribute('cx',a[0]+(b[0]-a[0])*k);TK.setAttribute('cy',a[1]+(b[1]-a[1])*k)},id)}}
+function scroll(to,ms){const id=RUN,a=S;return frames(ms,k=>{S=a+(to-a)*(k<.5?2*k*k:1-2*(1-k)*(1-k));paintScroll()},id)}
+// One step: wait for the gate, light the parts, log, move the dot, then apply the state change.
+async function step(c,who,box,call,note,path,fn){const id=RUN;if(PAUSED)await new Promise(r=>NEXT=r);else await sleep(450/SP);if(id!==RUN)throw'x';hl(box);say(c,who,call,note);if(path)await mv(c,path);if(fn)fn();paint()}
+const V=[[178,190],[190,190],[190,112],[320,112]],SY_DE=[[320,112],[320,52]],DE_ST=[[320,52],[452,52],[452,172],[320,172]],SY_ST=[[320,112],[452,112],[452,172],[320,172]],ST_HE=[[320,172],[320,232]],HE_BE=[[320,232],[452,232],[452,372],[320,372]],BE_HE=[[320,372],[452,372],[452,232],[320,232]],HE_ST=[[320,232],[320,172]],ST_MS=[[320,172],[452,172],[452,292],[320,292]],ST_MAP=[[320,172],[452,172],[480,172]],MS_MAP=[[320,292],[452,292],[480,292]],PR_DE=[[93,372],[190,372],[190,52],[320,52]],DE_V=[[320,52],[190,52],[190,190],[178,190]];
+const cam=k=>SC[k].mv+' '+SC[k].n;
+async function run(fn){try{await fn()}catch(e){if(e!=='x')throw e}}
+const SCN={
+next:async()=>{const B=SC.B.c;init();
+await step(B,'Reader: story text','view','Scroll event on the story sidebar','Reader scrolls the text. Listener: '+P_SY+':onScroll (passive, scroll root from slideoverScrollContainerKey or findScrollParent).',V,()=>{});
+await scroll(262,2200);
+await step(B,'sceneScrollSync.ts','sync',P_SY+':evaluate','At most once per animation frame (requestAnimationFrame). triggerLineOffset gives the line; activeAnchorSceneId picks the last anchor at or above it: Scene B.',null);
+await step(B,'sceneScrollSync.ts','sync',P_SY+':schedule','Waits SCENE_SCROLL_DEBOUNCE_MS = 150 ms with no newer scroll, then calls onActivate only if B is not already getTargetSceneId().',SY_DE);
+await step(B,'GeoStoryDetail.vue','store',P_ST+':showScene','onActivate calls showScene(B): requestedSceneId and targetSceneId become B, so the progress list moves to B at once. drain starts if none runs.',DE_ST,()=>{M.tgt='B'});
+await step(B,'useGeostorySceneStore','help',P_ST+':applyScene > '+P_HE+':manifestFor','drain takes B and runs applyScene. manifestFor loads layer details and popup attributes once per story, then sceneToGroupManifest builds one group for the scene.',ST_HE);
+await step(B,'geostoryScenes helper','back','getLayerDetail (called by manifestFor)','Layer details come from the TOSCA backend through the geoserver store; later scenes of the story reuse the cached answers.',HE_BE,()=>{});
+await step(B,'geostoryScenes helper','store','sceneToGroupManifest','The manifest returns to the store.',[[320,372],[452,372],[452,172],[320,172]]);
+await step(B,'useGeostorySceneStore','map','src/store/map.ts:addMapGroup(manifest, { notify: false })','The new group is added first, so the map never shows empty. Both groups are on the map for a moment.',ST_MS,()=>{M.groups=['A','B']});
+await step(B,'useGeostorySceneStore','map',P_ST+':removeGroup > deleteMapLayer','The previous scene group is removed.',[[320,292],[320,292]],()=>{M.groups=['B']});
+await step(B,'useGeostorySceneStore','help',P_ST+':moveCamera > '+P_HE+':sceneCameraMove','activeSceneId = B. sceneCameraMove picks flyTo, easeTo, jumpTo (center and zoom) or fitBounds (bounds, else layer extents). Caption and progress list now show B.',ST_MAP,()=>{M.active='B';M.cam=cam('B');M.cap='Scene B title'})}
+,
+fast:async()=>{init(0,{active:null,groups:[],cam:'(not moved yet)',cap:'-'});const C=SC.C.c,B=SC.B.c;
+await step(SC.A.c,'Story opens','store',P_ST+':openStory > showScene(A)','The first switch (applyScene for A) is still waiting for its manifest. The same happens whenever a switch takes longer than the scroll gap.',DE_ST);
+scroll(560,2600).catch(()=>0);
+await step(B,'Reader: story text','view','Fast scroll over B and C','The reader flicks the text. Scroll events are measured once per frame.',V);
+await step(B,'sceneScrollSync.ts','sync',P_SY+':schedule > onActivate(B)','B passes the trigger line and the 150 ms debounce ends, so GeoStoryDetail.vue calls showScene(B).',[[320,112],[320,112]]);
+await step(B,'useGeostorySceneStore','store',P_ST+':showScene(B)','requestedSceneId = B, targetSceneId = B. running ??= means the running drain is reused; nothing new starts.',SY_ST,()=>{M.tgt='B'});
+await sleep(1200/SP);
+await step(C,'useGeostorySceneStore','store',P_ST+':showScene(C)','requestedSceneId = C replaces B. Only the newest request is kept, so Scene B is never applied.',[[320,172],[320,172]],()=>{M.tgt='C'});
+await step(SC.A.c,'useGeostorySceneStore','map',P_ST+':applyScene(A) finishes','The switch that was running ends: group A is added, activeSceneId = A, the camera moves.',ST_MAP,()=>{M.active='A';M.groups=['A'];M.cam=cam('A');M.cap='Scene A title'});
+await step(C,'useGeostorySceneStore','help',P_ST+':drain loop > applyScene(C)','drain reads requestedSceneId (C), clears it, and since C is not the active scene calls applyScene(C) and manifestFor.',[[480,172],[452,172],[320,172],[320,232]]);
+await step(C,'useGeostorySceneStore','map','addMapGroup, then removeGroup(A)','Group C is added, then group A is removed.',[[320,232],[452,232],[452,292],[320,292]],()=>{M.groups=['A','C'];paint();M.groups=['C']});
+await step(C,'useGeostorySceneStore','help',P_ST+':moveCamera > sceneCameraMove','activeSceneId = C and the camera moves with fitBounds (this scene has no center). The caption shows C. Scene B was skipped.',ST_MAP,()=>{M.active='C';M.cam=cam('C');M.cap='Scene C title'})}
+,
+click:async()=>{init();const C=SC.C.c,Dd=SC.D.c;
+await step(C,'Reader: progress list','C',P_PR+':emit("select", sceneId)','The reader clicks C. The list shows when the story has more than one scene.',PR_DE,()=>{});
+await step(C,'GeoStoryDetail.vue','detail',P_DE+':selectScene','Finds the C anchor in the content, then calls scrollTopForAnchor(anchorOffset, clientHeight, scrollHeight): the first scroll position where the anchor is past the trigger line. The first scene scrolls to 0.',DE_V);
+const to=sta(640);const sc=scroll(to,2400);sc.catch(()=>0);
+await step(C,'GeoStoryDetail.vue','detail','root.scrollTo({ top, behavior: "smooth" })','Behavior is "auto" with reduced motion. The scroll runs on while the map switches.',null);
+await step(C,'GeoStoryDetail.vue','store',P_ST+':showScene(C)','Called at once, without waiting for the scroll. The progress list already shows C.',[[190,190],[190,112],[320,112],[320,172]],()=>{M.tgt='C'});
+await step(C,'useGeostorySceneStore','map',P_ST+':applyScene(C)','manifestFor, addMapGroup for C, then the previous group is removed.',ST_MS,()=>{M.groups=['A','C'];paint();M.groups=['C']});
+await step(C,'useGeostorySceneStore','help',P_ST+':moveCamera > sceneCameraMove','Camera moves to C; caption updates.',ST_MAP,()=>{M.active='C';M.cam=cam('C');M.cap='Scene C title'});
+await sc.catch(()=>0);
+await step(C,'sceneScrollSync.ts','sync',P_SY+':evaluate','The scroll ends on C, which already equals getTargetSceneId(), so onActivate is not called again.',[[480,172],[452,172],[452,112],[320,112]]);
+await step(Dd,'Reader: progress list','D',P_DE+':selectScene (no anchor)','Scene D has no anchor, so nothing scrolls. Only showScene(D) runs: group D replaces C and the camera moves.',PR_DE,()=>{M.tgt='D';M.groups=['C','D'];M.active='D';paint();M.groups=['D'];M.cam=cam('D');M.cap='Scene D title'})}
+};
+document.querySelectorAll('[data-s]').forEach(b=>b.onclick=()=>{document.querySelectorAll('[data-s]').forEach(x=>x.setAttribute('aria-pressed',x===b));run(SCN[b.dataset.s])});
+$('rs').onclick=()=>{document.querySelectorAll('[data-s]').forEach(x=>x.setAttribute('aria-pressed','false'));init()};
+init();
+</script>
+</body>
+</html>

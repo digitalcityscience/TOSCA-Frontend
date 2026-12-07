@@ -1,0 +1,204 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Starting a simulation run and polling to results</title>
+<style>
+:root{
+  --bg:#ffffff;--surface:#f6f7f8;--border:#d9dde2;--border-strong:#aab1b9;--text:#1c2024;--text-secondary:#5f6b76;--accent:#0f766e;
+  --teal-fill:#e1f5ee;--teal-line:#0f6e56;--teal-th:#085041;
+  --purple-fill:#eeedfe;--purple-line:#534ab7;--purple-th:#3c3489;
+  --coral-fill:#faece7;--coral-line:#993c1d;--coral-th:#712b13;
+}
+@media (prefers-color-scheme: dark){:root{
+  --bg:#14171a;--surface:#1d2226;--border:#343b42;--border-strong:#56606a;--text:#e8ebee;--text-secondary:#9aa5b1;--accent:#2dd4bf;
+  --teal-fill:#04342c;--teal-line:#5dcaa5;--teal-th:#9fe1cb;
+  --purple-fill:#26215c;--purple-line:#afa9ec;--purple-th:#cecbf6;
+  --coral-fill:#4a1b0c;--coral-line:#f0997b;--coral-th:#f5c4b3;
+}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--text);font:16px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif}
+main{max-width:760px;margin:0 auto;padding:20px 16px 32px}
+h1{font-size:24px;line-height:1.25;margin:0 0 6px}
+.lead{margin:0 0 12px;color:var(--text-secondary)}
+details{margin:0 0 14px;font-size:14px;color:var(--text-secondary)}
+summary{cursor:pointer;color:var(--accent);font-weight:600}
+details ul{margin:6px 0 0;padding-left:20px}
+.sr-only{position:absolute;width:1px;height:1px;margin:-1px;padding:0;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap;border:0}
+button{font:inherit;font-size:14px;color:var(--text);background:var(--surface);border:1px solid var(--border);border-radius:8px;padding:6px 12px;cursor:pointer}
+button:hover{border-color:var(--accent)}
+button:disabled{opacity:.5;cursor:default}
+button:focus-visible,input:focus-visible,summary:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+button[aria-pressed="true"]{background:var(--accent);border-color:var(--accent);color:var(--bg)}
+.controls{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin:0 0 10px}
+.speed{display:flex;align-items:center;gap:8px;font-size:13px;color:var(--text-secondary);margin-left:auto}
+.speed input{width:110px;accent-color:var(--accent)}
+#spo{min-width:32px}
+.legend{display:flex;gap:16px;flex-wrap:wrap;font-size:12px;color:var(--text-secondary);margin:0 0 6px}
+.legend svg{vertical-align:-1px}
+.diagram{overflow-x:auto}
+.diagram svg{display:block;width:100%;min-width:560px;height:auto}
+.box{fill:var(--surface);stroke:var(--border-strong);stroke-width:.5}
+.th{font-size:14px;font-weight:500;fill:var(--text)}
+.ts{font-size:12px;fill:var(--text-secondary)}
+.c-teal rect{fill:var(--teal-fill);stroke:var(--teal-line)}.c-teal .th{fill:var(--teal-th)}.c-teal .ts{fill:var(--teal-line)}
+.c-purple rect{fill:var(--purple-fill);stroke:var(--purple-line)}.c-purple .th{fill:var(--purple-th)}.c-purple .ts{fill:var(--purple-line)}
+.c-coral rect{fill:var(--coral-fill);stroke:var(--coral-line)}.c-coral .th{fill:var(--coral-th)}.c-coral .ts{fill:var(--coral-line)}
+.node.on rect{stroke-width:2.5}
+#badge{fill:var(--bg);stroke:var(--teal-line);stroke-width:1}
+#st{font-size:12px;font-weight:600;fill:var(--teal-th)}
+#rep{fill:var(--accent);font-weight:600}
+#trail{fill:none;stroke:var(--accent);stroke-width:2;stroke-dasharray:5 3}
+#log{min-height:300px;margin-top:8px}
+.row{display:grid;grid-template-columns:190px minmax(0,1fr);gap:10px;font-size:13px;padding:6px 0;border-bottom:.5px solid var(--border)}
+.row .dot{display:inline-block;width:8px;height:8px;border-radius:50%;margin-right:8px}
+.row code{font-size:12px;overflow-wrap:anywhere}
+.row .note{color:var(--text-secondary);font-size:12px}
+#count{font-size:13px;color:var(--text-secondary)}
+footer{margin-top:16px;font-size:12px;color:var(--text-secondary)}
+footer p{margin:0 0 4px}
+a{color:var(--accent)}
+@media (max-width:520px){.row{grid-template-columns:minmax(0,1fr);gap:2px}.speed{margin-left:0}}
+</style>
+</head>
+<body>
+<main>
+<h1>Starting a simulation run and polling to results</h1>
+<p class="lead">How the web app starts a run, follows it until it finishes, puts the result on the map, and keeps its file links alive. The TOSCA backend is one box here; the call behind each step is in the log.</p>
+<details open><summary>How to read this</summary>
+<ul>
+<li>Pick a scenario, then press Play, or press Step to advance one step at a time.</li>
+<li>A dot is a request or its answer. The dashed line shows the path of the current step; the highlighted boxes take part in it.</li>
+<li>The badge in the run page box shows the run state the page last received. Polling steps repeat on a timer in the real app; here they run once or twice.</li>
+<li>Teal boxes are Vue components and the map, purple boxes are the store, helpers and worker, coral boxes are outside the browser. "No HTTP" means the step stays in the browser.</li>
+</ul></details>
+<h2 class="sr-only">Animated flow between the run form, the geosimulation store, the run page, the layer helpers, the map, the replay worker, the TOSCA backend and object storage, with a log naming the call behind each step.</h2>
+<div class="controls" role="group" aria-label="Scenario">
+<button type="button" class="sc" data-k="0" aria-pressed="true">Start and follow a run</button>
+<button type="button" class="sc" data-k="1" aria-pressed="false">Start refused</button>
+<button type="button" class="sc" data-k="2" aria-pressed="false">Replay and expiring links</button>
+</div>
+<div class="controls">
+<button type="button" id="pp" aria-pressed="false">Play</button>
+<button type="button" id="stp">Step</button>
+<button type="button" id="rs">Reset</button>
+<span id="count"></span>
+<label class="speed">Speed
+<input type="range" id="sp" min="0.4" max="2" step="0.1" value="1" oninput="SP=+this.value;spo.textContent=SP.toFixed(1)+'x'">
+<span id="spo">1.0x</span></label>
+</div>
+<div class="legend">
+<span><svg width="12" height="12" aria-hidden="true"><circle cx="6" cy="6" r="5" fill="#1D9E75"/></svg> Request or answer</span>
+<span><svg width="24" height="12" aria-hidden="true"><path d="M1 6H23" stroke="#0f766e" stroke-width="2" stroke-dasharray="5 3"/></svg> Path of the current step</span>
+<span><svg width="12" height="12" aria-hidden="true"><rect x="1.5" y="1.5" width="9" height="9" rx="2" fill="none" stroke="#888780" stroke-width="2.5"/></svg> Box taking part</span>
+</div>
+<div class="diagram">
+<svg viewBox="0 0 680 420" role="img">
+<title>Browser side of a simulation run</title>
+<desc>The run form, store, run page, layer helpers, map and replay worker exchange calls with the TOSCA backend and object storage.</desc>
+<g id="nodes"></g>
+<rect id="badge" x="360" y="84" width="126" height="26" rx="13"/>
+<text id="st" x="423" y="97" text-anchor="middle" dominant-baseline="central">state: none</text>
+<text class="ts" id="rep" x="593" y="112" text-anchor="middle"></text>
+<path id="trail" d=""/>
+<circle id="tok" r="6" fill="#1D9E75" cx="-20" cy="-20"/>
+</svg>
+</div>
+<div id="log" role="log" aria-live="polite"></div>
+<footer>
+<p>Explains <a href="../architecture/geosimulations.md">GeoSimulations</a>: the sections "Starting a run", "Polling" and "Outputs". The queue, worker and runner behind the TOSCA backend box are drawn in the backend repository.</p>
+<p>Timings are compressed. In the app, the poll interval is <code>POLL_MS</code> = 5000 ms in <code>GeoSimulationRunDetail.vue</code>.</p>
+</footer>
+</main>
+<script>
+const NS='http://www.w3.org/2000/svg',$=id=>document.getElementById(id);
+let SP=1,PLAYING=false,BUSY=false,SC=0,I=0,RUN=0;
+const REDUCED=matchMedia('(prefers-reduced-motion: reduce)').matches;
+const COL={teal:'#1D9E75',purple:'#7F77DD',coral:'#D85A30'};
+// id: [x, y, height, colour, title, line 1, line 2]
+const B={
+form:[8,30,64,'teal','Run form','GeoSimulationRunForm','+ SchemaFormFields'],
+store:[178,30,64,'purple','Pinia store','useGeosimulationStore',''],
+page:[348,30,92,'teal','Run page','GeoSimulationRunDetail',''],
+back:[518,30,64,'coral','TOSCA backend','API, queue, runner',''],
+lay:[178,206,64,'purple','Layer helpers','geosimulationLayers.ts',''],
+map:[348,206,64,'teal','Map','MapLibre + deck.gl',''],
+stor:[518,206,64,'coral','Object storage','presigned file URLs',''],
+wrk:[348,340,64,'purple','Replay worker','simulationReplay.worker','']};
+const nodes=$('nodes');
+for(const k in B){const[x,y,h,c,t,a,b]=B[k];const g=document.createElementNS(NS,'g');g.setAttribute('class','node c-'+c);g.id='n-'+k;
+g.innerHTML='<rect x="'+x+'" y="'+y+'" width="150" height="'+h+'" rx="8" stroke-width="0.5"/><text class="th" x="'+(x+75)+'" y="'+(y+18)+'" text-anchor="middle" dominant-baseline="central">'+t+'</text><text class="ts" x="'+(x+75)+'" y="'+(y+36)+'" text-anchor="middle" dominant-baseline="central">'+a+'</text><text class="ts" x="'+(x+75)+'" y="'+(y+51)+'" text-anchor="middle" dominant-baseline="central">'+b+'</text>';
+nodes.appendChild(g)}
+// Routes between box edges; rev() flips one.
+const R={fs:[[158,62],[178,62]],sp:[[328,62],[348,62]],sb:[[253,30],[253,12],[593,12],[593,30]],rp:[[83,94],[83,150],[470,150],[470,122]],
+pl:[[385,122],[290,206]],pm:[[423,122],[423,206]],lm:[[328,238],[348,238]],ms:[[498,238],[518,238]],
+ws:[[498,372],[593,372],[593,270]],wp:[[348,372],[338,372],[338,62],[348,62]]};
+const rev=p=>p.slice().reverse(),cat=(...a)=>[].concat(...a);
+const toBack=cat(R.fs,R.sb),fromBack=cat(rev(R.sb),rev(R.fs)); // form<->store<->backend
+const pageBack=cat(rev(R.sp),R.sb),backPage=cat(rev(R.sb),R.sp); // page<->store<->backend
+const LOAD='GET /api/v1/geosimulations/runs/{run_id}/';
+const F='src/components/Geosimulations/',H='src/core/helpers/';
+// w: actor box, c: call, n: note, p: path, on: boxes, st: badge text, rep: repeat marker
+const SCN=[
+{n:'Start and follow a run',s:[
+{w:'form',c:H+'simulationParameters.ts:parameterFields',n:'GeoSimulationRunForm.vue builds the fields from the model parameter_schema; SchemaFormFields.vue renders one input per field.',on:['form']},
+{w:'form',c:H+'simulationParameters.ts:validateParameterValues',n:'submit runs it first. No problems are found, so the request goes out. No HTTP.',on:['form']},
+{w:'form',c:'POST /api/v1/geosimulations/{model_id}/runs/',n:'src/store/geosimulation.ts:startRun sends parameters, seed and an optional title. Answer: 202 for a new run, 200 for a reused identical run.',p:toBack,on:['form','store','back']},
+{w:'form',c:H+'simulationMyRuns.ts:rememberRun',n:'Stores the run in this browser only when nobody is signed in. Then router.push to the route geosimulation-run.',p:cat(fromBack,R.rp),on:['store','form','page'],st:'state: none'},
+{w:'page',c:LOAD,n:'store loadRun, called by openRun. The answer carries execution_state; queued and running make isRunInProgress true, so follow() starts.',p:cat(pageBack,backPage),on:['page','store','back'],st:'state: queued'},
+{w:'page',c:'GeoSimulationRunDetail.vue:poll, then '+LOAD,n:'Repeats every POLL_MS (5000 ms) while the state is queued or running. The page shows the new state.',p:cat(pageBack,backPage),on:['page','store','back'],st:'state: running',rep:'repeats every 5000 ms'},
+{w:'page',c:'GeoSimulationRunDetail.vue:stopFollowing',n:'The state left in-progress (here succeeded), so the poll timer and the one second clock timer are cleared. showOnMap runs next.',p:cat(pageBack,backPage),on:['page','store','back'],st:'state: succeeded'},
+{w:'page',c:H+'geosimulationLayers.ts:fitToSimulationBounds, addSimulationOutputLayer',n:'showOnMap waits for the map style, fits the map to the run bounds and adds the first vector output. addSimulationOutputLayer calls ensurePmtilesProtocol and adds the source pmtiles://<url>. No HTTP.',p:cat(R.pl,R.lm),on:['page','lay','map']},
+{w:'map',c:'GET <presigned PMTiles URL> with an HTTP Range header',n:'MapLibre fetches only the tiles in view straight from storage, not through authFetch. Meanwhile SimulationOutputView.vue renders the table and chart outputs from the run detail.',p:cat(R.ms,rev(R.ms)),on:['map','stor','page']}]},
+{n:'Start refused',s:[
+{w:'form',c:H+'simulationParameters.ts:validateParameterValues',n:'Returns problems, so submit returns before any request. The translated message appears under the field. No HTTP.',on:['form']},
+{w:'form',c:'POST /api/v1/geosimulations/{model_id}/runs/',n:'The values are fixed and sent with src/store/geosimulation.ts:startRun, which calls postStart.',p:toBack,on:['form','store','back']},
+{w:'back',c:'429 with a Retry-After header',n:'A quota is used up. postStart reads the header and throws StartRunError(detail, 429, parameterErrors, retryAfterSeconds).',p:rev(R.sb),on:['back','store']},
+{w:'store',c:F+'GeoSimulationRunForm.vue:submit (catch)',n:'On status 429 the form shows the quota message with Math.max(1, Math.ceil(retryAfterSeconds / 60)) minutes. Status 400 shows the invalid message; status 0 means no network. No run page opens.',p:rev(R.fs),on:['store','form']},
+{w:'page',c:LOAD,n:'Later, on a run page that is still polling: the request fails (network error).',p:pageBack,on:['page','store','back'],st:'state: running'},
+{w:'page',c:'GeoSimulationRunDetail.vue:poll (catch)',n:'The error is reported, the page keeps following and tries again after POLL_MS * 2 = 10000 ms instead of 5000 ms.',p:cat(pageBack,backPage),on:['page','store','back'],st:'state: running',rep:'retry after 10000 ms'}]},
+{n:'Replay and expiring links',s:[
+{w:'page',c:F+'SimulationReplayPanel.vue:openReplay',n:'The run page shows the panel because the run has a trips output. Load calls loadSimulationReplay with the output url. No HTTP yet.',on:['page'],st:'state: succeeded'},
+{w:'page',c:H+'simulationReplayLoader.ts:loadSimulationReplay',n:'Starts src/core/workers/simulationReplay.worker.ts and posts {type: "load", url}. Parsing stays off the main thread.',p:rev(R.wp),on:['page','wrk']},
+{w:'wrk',c:'GET <presigned tosca-trips file URL>',n:'fetch in the worker; it reports progress every 512 KB.',p:R.ws,on:['wrk','stor']},
+{w:'wrk',c:H+'simulationReplay.ts:flattenTripsBundle',n:'Needs encoding tosca-trips and encoding_version 1. The typed arrays are transferred to the page, not copied.',p:cat(rev(R.ws),R.wp),on:['stor','wrk','page']},
+{w:'page',c:'src/store/map.ts:addDeckReplayLayer',n:'Adds SimulationReplayLayer to the deck.gl overlay of the map.',p:R.pm,on:['page','map']},
+{w:'page',c:'src/store/map.ts:setDeckLayerProps',n:'Each requestAnimationFrame tick moves currentTime forward by at most 0.25 s of real time times the speed, and pushes it to the layer. Repeats every frame.',p:R.pm,on:['page','map'],rep:'every animation frame'},
+{w:'page',c:'GeoSimulationRunDetail.vue:scheduleUrlRefresh',n:'Sets a timer for url_expires_at minus 60 seconds (msUntilRefresh in geosimulationLayers.ts). No HTTP.',on:['page']},
+{w:'page',c:LOAD,n:'The timer fires and refreshUrls reloads the run; the answer carries fresh presigned URLs.',p:cat(pageBack,backPage),on:['page','store','back']},
+{w:'page',c:H+'geosimulationLayers.ts:refreshSimulationSourceUrls',n:'Calls setUrl on each PMTiles source of the run, so the layers stay in place. scheduleUrlRefresh then arms the next refresh.',p:cat(R.pl,R.lm),on:['page','lay','map']},
+{w:'wrk',c:'403 on the replay file, then '+LOAD,n:'If the file link had expired, the worker error carries status 403. openReplay reloads the run once with loadRun and fetches the fresh url.',p:cat(R.wp,pageBack,backPage),on:['wrk','page','store','back']}]}];
+function pathD(p){return p&&p.length?'M'+p.map(q=>q.join(' ')).join('L'):''}
+function seg(a,b){return new Promise(r=>{const d=Math.hypot(b[0]-a[0],b[1]-a[1]);let k=0,last=performance.now(),run=RUN;
+(function f(t){if(run!==RUN)return r();k=Math.min(1,k+Math.max(0,t-last)*(REDUCED?2:.3)*SP/Math.max(d,1));last=t;
+$('tok').setAttribute('cx',a[0]+(b[0]-a[0])*k);$('tok').setAttribute('cy',a[1]+(b[1]-a[1])*k);k<1?requestAnimationFrame(f):r()})(last)})}
+const sleep=ms=>new Promise(r=>setTimeout(r,ms/SP));
+function say(S){const row=document.createElement('div');row.className='row';
+const a=document.createElement('div'),dot=document.createElement('span');dot.className='dot';dot.style.background=COL[B[S.w][3]];
+a.appendChild(dot);a.appendChild(document.createTextNode(B[S.w][4]));
+const c=document.createElement('div'),code=document.createElement('code'),n=document.createElement('div');
+code.textContent=S.c;n.className='note';n.textContent=S.n;c.appendChild(code);c.appendChild(n);row.appendChild(a);row.appendChild(c);$('log').appendChild(row)}
+function count(){$('count').textContent='Step '+I+' of '+SCN[SC].s.length}
+async function step(){
+if(BUSY||I>=SCN[SC].s.length)return false;BUSY=true;const run=RUN,S=SCN[SC].s[I++];
+document.querySelectorAll('.node').forEach(g=>g.classList.toggle('on',S.on.includes(g.id.slice(2))));
+if(S.st)$('st').textContent=S.st;$('rep').textContent=S.rep||'';$('trail').setAttribute('d',pathD(S.p));say(S);count();
+if(S.p){$('tok').setAttribute('cx',S.p[0][0]);$('tok').setAttribute('cy',S.p[0][1]);for(let i=1;i<S.p.length&&run===RUN;i++)await seg(S.p[i-1],S.p[i])}
+else await sleep(900);
+if(run===RUN){$('tok').setAttribute('cx',-20)}BUSY=false;return true}
+function paint(){$('pp').textContent=PLAYING?'Pause':'Play';$('pp').setAttribute('aria-pressed',PLAYING)}
+async function play(){
+if(I>=SCN[SC].s.length)reset();PLAYING=true;paint();
+while(PLAYING&&I<SCN[SC].s.length){await step();if(PLAYING)await sleep(700)}
+PLAYING=false;paint()}
+function reset(){RUN++;BUSY=false;PLAYING=false;I=0;paint();$('log').textContent='';$('st').textContent='state: none';$('rep').textContent='';
+$('trail').setAttribute('d','');$('tok').setAttribute('cx',-20);document.querySelectorAll('.node').forEach(g=>g.classList.remove('on'));count()}
+$('pp').onclick=()=>{if(PLAYING){PLAYING=false;paint()}else play()};
+$('stp').onclick=()=>{PLAYING=false;paint();step()};
+$('rs').onclick=reset;
+document.querySelectorAll('.sc').forEach(b=>b.onclick=()=>{SC=+b.dataset.k;document.querySelectorAll('.sc').forEach(x=>x.setAttribute('aria-pressed',x===b));reset()});
+reset();
+</script>
+</body>
+</html>

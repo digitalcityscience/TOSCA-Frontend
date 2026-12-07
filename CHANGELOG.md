@@ -2,7 +2,7 @@
 
 All notable changes to the TOSCA web app. The project uses
 [Semantic Versioning](https://semver.org/); see
-[Versions and releases](README.md#versions-and-releases).
+[Releases](docs/development/releases.md).
 
 ## [Unreleased]
 

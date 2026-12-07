@@ -1,0 +1,210 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Sign-in flow</title>
+<style>
+:root{
+  --bg:#ffffff;--surface:#f6f7f8;--border:#d9dde2;--border-strong:#aab1b9;--text:#1c2024;--text-secondary:#5f6b76;--accent:#0f766e;
+  --teal-fill:#e1f5ee;--teal-line:#0f6e56;--teal-th:#085041;
+  --purple-fill:#eeedfe;--purple-line:#534ab7;--purple-th:#3c3489;
+  --coral-fill:#faece7;--coral-line:#993c1d;--coral-th:#712b13;
+}
+@media (prefers-color-scheme: dark){:root{
+  --bg:#14171a;--surface:#1d2226;--border:#343b42;--border-strong:#56606a;--text:#e8ebee;--text-secondary:#9aa5b1;--accent:#2dd4bf;
+  --teal-fill:#04342c;--teal-line:#5dcaa5;--teal-th:#9fe1cb;
+  --purple-fill:#26215c;--purple-line:#afa9ec;--purple-th:#cecbf6;
+  --coral-fill:#4a1b0c;--coral-line:#f0997b;--coral-th:#f5c4b3;
+}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--text);font:16px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif}
+main{max-width:760px;margin:0 auto;padding:20px 16px 32px}
+h1{font-size:24px;line-height:1.25;margin:0 0 6px}
+.lead{margin:0 0 12px;color:var(--text-secondary)}
+details{margin:0 0 14px;font-size:14px;color:var(--text-secondary)}
+summary{cursor:pointer;color:var(--accent);font-weight:600}
+details ul{margin:6px 0 0;padding-left:20px}
+.sr-only{position:absolute;width:1px;height:1px;margin:-1px;padding:0;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap;border:0}
+button{font:inherit;font-size:14px;color:var(--text);background:var(--surface);border:1px solid var(--border);border-radius:8px;padding:6px 12px;cursor:pointer}
+button:hover{border-color:var(--accent)}
+button:focus-visible,input:focus-visible,summary:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+button[aria-pressed="true"]{background:var(--accent);border-color:var(--accent);color:var(--bg)}
+.controls{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin:0 0 10px}
+.speed{display:flex;align-items:center;gap:8px;font-size:13px;color:var(--text-secondary);margin-left:auto}
+.speed input{width:110px;accent-color:var(--accent)}
+#spo{min-width:32px}
+.legend{display:flex;gap:16px;flex-wrap:wrap;font-size:12px;color:var(--text-secondary);margin:0 0 6px}
+.legend svg{vertical-align:-1px}
+.diagram{overflow-x:auto}
+.diagram svg{display:block;width:100%;min-width:560px;height:auto}
+.box{fill:var(--surface);stroke:var(--border-strong);stroke-width:.5}
+.th{font-size:14px;font-weight:500;fill:var(--text)}
+.ts{font-size:12px;fill:var(--text-secondary)}
+.c-teal rect{fill:var(--teal-fill);stroke:var(--teal-line)}.c-teal .th{fill:var(--teal-th)}.c-teal .ts{fill:var(--teal-line)}
+.c-purple rect{fill:var(--purple-fill);stroke:var(--purple-line)}.c-purple .th{fill:var(--purple-th)}.c-purple .ts{fill:var(--purple-line)}
+.c-coral rect{fill:var(--coral-fill);stroke:var(--coral-line)}.c-coral .th{fill:var(--coral-th)}.c-coral .ts{fill:var(--coral-line)}
+#log{min-height:300px;margin-top:8px}
+.box.on{stroke:var(--accent);stroke-width:2}
+.c-teal.on rect,.c-purple.on rect,.c-coral.on rect{stroke-width:2}
+.row{display:grid;grid-template-columns:190px minmax(0,1fr);gap:10px;font-size:13px;padding:6px 0;border-bottom:.5px solid var(--border)}
+.row .dot{display:inline-block;width:8px;height:8px;border-radius:50%;margin-right:8px}
+.row code{font-size:12px;overflow-wrap:anywhere}
+.row .note{color:var(--text-secondary);font-size:12px}
+footer{margin-top:16px;font-size:12px;color:var(--text-secondary)}
+footer p{margin:0 0 4px}
+@media (max-width:520px){.row{grid-template-columns:minmax(0,1fr);gap:2px}.speed{margin-left:0}}
+</style>
+</head>
+<body>
+<main>
+<h1>Sign-in flow</h1>
+<p class="lead">How the TOSCA web app signs a user in through Keycloak in a popup, adds the token to calls to the TOSCA backend and GeoServer, and removes private content when the session ends.</p>
+<details open><summary>How to read this</summary>
+<ul>
+<li>Pick a scenario, then press Play, or press Step to advance one movement at a time.</li>
+<li>The dot moves between the parts of the web app. The box it reaches is outlined.</li>
+<li>The log names the actor and the real function or HTTP call behind each movement. "No HTTP" means it happens inside the browser.</li>
+<li>Timings are compressed; the speed slider changes the pace.</li>
+</ul></details>
+<h2 class="sr-only">Animated flow between the header, the session, the login popup, Keycloak, authFetch, the TOSCA backend and other web app parts, with a log naming the call behind each movement.</h2>
+<div class="controls" role="group" aria-label="Scenarios">
+<button type="button" data-sc="in" aria-pressed="true">Sign in</button>
+<button type="button" data-sc="call" aria-pressed="false">Call with token</button>
+<button type="button" data-sc="out" aria-pressed="false">Sign out or expiry</button>
+</div>
+<div class="controls">
+<button type="button" id="play">Play</button>
+<button type="button" id="step">Step</button>
+<button type="button" id="reset">Reset</button>
+<label class="speed">Speed
+<input type="range" id="sp" min="0.4" max="2" step="0.1" value="1">
+<span id="spo">1.0x</span></label>
+</div>
+<div class="legend">
+<span><svg width="12" height="12" aria-hidden="true"><circle cx="6" cy="6" r="5" fill="#1D9E75"/></svg> A request or a hand-over</span>
+<span><svg width="12" height="12" aria-hidden="true"><circle cx="6" cy="6" r="4" fill="none" stroke="#D85A30" stroke-width="1.5"/></svg> An answer or an event inside the browser</span>
+<span><svg width="12" height="12" aria-hidden="true"><rect x="1" y="1" width="10" height="10" rx="2" fill="none" stroke="#0f766e" stroke-width="2"/></svg> Active part</span>
+</div>
+<div class="diagram">
+<svg viewBox="0 0 680 370" role="img">
+<title>Sign-in flow of the TOSCA web app</title>
+<desc>The header starts a login through the session. A popup shows Keycloak and returns to auth-callback.html. authFetch adds the token for the TOSCA backend and GeoServer. On logout or expiry the private layer guard removes unreadable layers and closes private details.</desc>
+<g id="nH" class="c-teal"><rect x="8" y="40" width="148" height="56" rx="8"/>
+<text class="th" x="82" y="59" text-anchor="middle" dominant-baseline="central">Header and login</text>
+<text class="ts" x="82" y="78" text-anchor="middle" dominant-baseline="central">App.vue, useLogin.ts</text></g>
+<g id="nS" class="c-teal"><rect x="180" y="40" width="148" height="56" rx="8"/>
+<text class="th" x="254" y="59" text-anchor="middle" dominant-baseline="central">Session</text>
+<text class="ts" x="254" y="78" text-anchor="middle" dominant-baseline="central">session.ts: authSession</text></g>
+<g id="nP" class="c-purple"><rect x="352" y="40" width="148" height="56" rx="8"/>
+<text class="th" x="426" y="59" text-anchor="middle" dominant-baseline="central">Popup</text>
+<text class="ts" x="426" y="78" text-anchor="middle" dominant-baseline="central">auth-callback.html</text></g>
+<g id="nK" class="c-coral"><rect x="524" y="40" width="148" height="56" rx="8"/>
+<text class="th" x="598" y="59" text-anchor="middle" dominant-baseline="central">Keycloak</text>
+<text class="ts" x="598" y="78" text-anchor="middle" dominant-baseline="central">OIDC provider</text></g>
+<g id="nT" class="c-teal"><rect x="8" y="170" width="148" height="56" rx="8"/>
+<text class="th" x="82" y="189" text-anchor="middle" dominant-baseline="central">Stores and views</text>
+<text class="ts" x="82" y="208" text-anchor="middle" dominant-baseline="central">geostory, geoserver</text></g>
+<g id="nG" class="c-teal"><rect x="180" y="170" width="148" height="56" rx="8"/>
+<text class="th" x="254" y="189" text-anchor="middle" dominant-baseline="central">Private layer guard</text>
+<text class="ts" x="254" y="208" text-anchor="middle" dominant-baseline="central">privateContent.ts</text></g>
+<g id="nA" class="c-teal"><rect x="352" y="170" width="148" height="56" rx="8"/>
+<text class="th" x="426" y="189" text-anchor="middle" dominant-baseline="central">authFetch</text>
+<text class="ts" x="426" y="208" text-anchor="middle" dominant-baseline="central">authFetch.ts</text></g>
+<g id="nB" class="c-coral"><rect x="524" y="170" width="148" height="56" rx="8"/>
+<text class="th" x="598" y="189" text-anchor="middle" dominant-baseline="central">TOSCA backend</text>
+<text class="ts" x="598" y="208" text-anchor="middle" dominant-baseline="central">and GeoServer</text></g>
+<g id="nD" class="c-teal"><rect x="8" y="300" width="148" height="56" rx="8"/>
+<text class="th" x="82" y="319" text-anchor="middle" dominant-baseline="central">Open detail view</text>
+<text class="ts" x="82" y="338" text-anchor="middle" dominant-baseline="central">private item on screen</text></g>
+<g id="nM" class="c-teal"><rect x="180" y="300" width="148" height="56" rx="8"/>
+<text class="th" x="254" y="319" text-anchor="middle" dominant-baseline="central">Map store</text>
+<text class="ts" x="254" y="338" text-anchor="middle" dominant-baseline="central">useMapStore</text></g>
+<g id="nX"><rect class="box" x="352" y="300" width="148" height="56" rx="8"/>
+<text class="th" x="426" y="319" text-anchor="middle" dominant-baseline="central">Third-party host</text>
+<text class="ts" x="426" y="338" text-anchor="middle" dominant-baseline="central">basemap.de, catalogs</text></g>
+<g id="dots"></g>
+</svg>
+</div>
+<div id="log" role="log" aria-live="polite"></div>
+<footer>
+<p>Explains the "Sign-in" section of <a href="../architecture/overview.md">the architecture overview</a>.</p>
+</footer>
+</main>
+<script>
+const NS='http://www.w3.org/2000/svg',G=document.getElementById('dots');
+const POS={"H": [82, 68], "S": [254, 68], "P": [426, 68], "K": [598, 68], "T": [82, 198], "G": [254, 198], "A": [426, 198], "B": [598, 198], "D": [82, 328], "M": [254, 328], "X": [426, 328]};
+// Users who prefer reduced motion get no autoplay: they press Play or Step.
+const REDUCED=matchMedia('(prefers-reduced-motion: reduce)').matches;
+let SP=1,cur='in',idx=0,run=0,busy=false;
+const spo=document.getElementById('spo'),log=document.getElementById('log'),play=document.getElementById('play');
+// a = actor, f/t = from/to box, c = call, n = note, e = answer or event inside the browser
+const SC={
+in:[
+{a:'Header',f:'H',t:'S',c:'src/auth/useLogin.ts:login > src/auth/session.ts:authSession.login',n:'The click handler calls login() directly, because browsers only allow popups during a user gesture. login() calls UserManager.signinPopup with a 480x680 popup.'},
+{a:'Session',f:'S',t:'K',c:'GET {authority}/protocol/openid-connect/auth (authorization endpoint)',n:'The popup opens Keycloak. The request has response_type=code and the callback URL auth-callback.html as redirect. oidc-client-ts adds the PKCE challenge.'},
+{a:'Keycloak',f:'K',t:'P',c:'redirect to auth-callback.html?code=...',n:'The user logs in at Keycloak. Keycloak sends the popup back to the callback page of the web app.',e:1},
+{a:'Popup',f:'P',t:'S',c:'src/auth/callback.ts:finishSignin > UserManager.signinPopupCallback(href, true)',n:'No HTTP. The popup is a login popup (window.opener is set), so it hands the code to the app window and stays open (keepOpen).'},
+{a:'Session',f:'S',t:'K',c:'POST {authority}/protocol/openid-connect/token',n:'The app window exchanges the code for tokens inside signinPopup (oidc-client-ts, with the PKCE verifier).'},
+{a:'Session',f:'K',t:'S',c:'tokens: access, refresh and id token',n:'oidc-client-ts stores the user in sessionStorage (WebStorageStateStore in src/auth/config.ts:createUserManagerSettings). A reload keeps the user, closing the tab forgets them.',e:1},
+{a:'Popup',f:'P',t:'P',c:'src/auth/callback.ts:closeSoon',n:'The popup shows a message and closes itself after POPUP_CLOSE_DELAY_MS (1500 ms), a workaround for a Safari crash.',e:1},
+{a:'Session',f:'S',t:'S',c:'src/auth/session.ts:login > applyUser(signedIn, "login")',n:'No HTTP. Sets the login hint in localStorage, bumps sessionKey, and calls every listener with reason "login".',e:1},
+{a:'Session',f:'S',t:'T',c:'authSession.onSessionChange listeners (src/store/geostory.ts, src/store/geoserver.ts)',n:'No HTTP. The stores reload their data, now with the token, through authFetch.',e:1}],
+call:[
+{a:'Store',f:'T',t:'A',c:'src/auth/authFetch.ts:authFetch(url, init)',n:'A store calls authFetch instead of fetch.'},
+{a:'authFetch',f:'A',t:'A',c:'authFetch.ts:shouldSendToken > tokenOrigins.includes(url)',n:'The origin must be a token origin: the backend root URL, VITE_BACKEND_ROOT_URL, VITE_GEOSERVER_BASE_URL, or a GeoServer provider added with registerTokenOrigin. createTokenOrigins builds the list.',e:1},
+{a:'authFetch',f:'A',t:'S',c:'session.ts:authSession.getAccessToken',n:'No HTTP. Returns the access token; a token with 30 s or less left is refreshed first. Without a user the request goes out anonymous.'},
+{a:'authFetch',f:'A',t:'B',c:'GET {backend or GeoServer URL} with Authorization: Bearer <token>',n:'credentials is "omit" (no cookies) and cache is "no-store", so a private answer is not kept by the browser cache.'},
+{a:'TOSCA backend',f:'B',t:'A',c:'401 Unauthorized',n:'The token is not accepted.',e:1},
+{a:'authFetch',f:'A',t:'S',c:'session.ts:refreshAccessToken > UserManager.signinSilent',n:'One refresh. With a refresh token, oidc-client-ts calls the Keycloak token endpoint (no iframe).'},
+{a:'authFetch',f:'A',t:'B',c:'GET {same URL} with the new Bearer token',n:'One retry only, and only if the refresh gave a token. If Keycloak refused the refresh token, the session logs the user out (see Sign out or expiry).'},
+{a:'authFetch',f:'A',t:'B',c:'GET {same URL} without Authorization',n:'If the new token is still refused (401), authFetch logs a warning and repeats the request anonymously, so public content still loads.'},
+{a:'authFetch',f:'A',t:'X',c:'fetch(input, init) unchanged',n:'A third-party host (basemap.de, external catalogs) is not a token origin: no token is added and the request stays as the caller built it.'}],
+out:[
+{a:'Header',f:'H',t:'S',c:'src/App.vue:logout > session.ts:authSession.logout',n:'The account menu calls logout(). Expiry arrives by another way: refreshAccessToken > expireSession when the refresh token is refused. Both end in clearSession with reason "logout" or "expired".'},
+{a:'Session',f:'S',t:'K',c:'POST {end_session_endpoint} (client_id, refresh_token)',n:'Logout ends the Keycloak session with this form POST. The local tokens are forgotten first.'},
+{a:'Session',f:'S',t:'G',c:'session.ts:applyUser(null, reason) > onSessionChange listeners',n:'No HTTP. Listeners get "logout" or "expired".',e:1},
+{a:'Layer guard',f:'G',t:'G',c:'src/auth/privateContent.ts:installPrivateLayerGuard',n:'No HTTP. Picks the layers on the map flagged addedWhileSignedIn.',e:1},
+{a:'Layer guard',f:'G',t:'B',c:'privateContent.ts:layersHiddenFromAnonymous > authFetch GET (anonymous)',n:'Each layer is checked with a request that no longer carries a token. An error counts as unreadable.'},
+{a:'TOSCA backend',f:'B',t:'G',c:'response status',n:'A response that is not ok marks the layer as hidden from anonymous visitors.',e:1},
+{a:'Layer guard',f:'G',t:'M',c:'mapStore.removeLayers(hidden, { notifyPrivate: true })',n:'No HTTP. Unreadable layers are removed. If the user signed in again meanwhile, nothing is removed.'},
+{a:'Detail view',f:'S',t:'D',c:'privateContent.ts:useCloseWhenPrivateAfterLogout',n:'An open private detail is read anonymously. If it is unreadable, a notice shows and router.replace goes back to the list. Public items stay open.',e:1}]
+};
+function say(s,k,total){
+const row=document.createElement('div');row.className='row';
+const a=document.createElement('div'),b=document.createElement('span');b.className='dot';b.style.background=s.e?'#D85A30':'#1D9E75';
+a.appendChild(b);a.appendChild(document.createTextNode((k+1)+'/'+total+' '+s.a));
+const c=document.createElement('div'),code=document.createElement('code'),n=document.createElement('div');
+code.textContent=s.c;n.className='note';n.textContent=s.n;c.appendChild(code);c.appendChild(n);row.appendChild(a);row.appendChild(c);
+log.insertBefore(row,log.firstChild);while(log.children.length>10)log.lastChild.remove()}
+function mark(id){document.querySelectorAll('svg g[id^=n]').forEach(g=>g.classList.remove('on'));if(id)document.getElementById('n'+id).classList.add('on')}
+function seg(el,a,b){return new Promise(r=>{const d=Math.hypot(b[0]-a[0],b[1]-a[1]);let k=0,last=performance.now();
+(function f(t){k=Math.min(1,k+Math.max(0,t-last)*0.12*SP/Math.max(d,40));last=t;
+el.setAttribute('cx',a[0]+(b[0]-a[0])*k);el.setAttribute('cy',a[1]+(b[1]-a[1])*k);
+k<1?requestAnimationFrame(f):r()})(last)})}
+async function doStep(){
+const list=SC[cur];if(busy||idx>=list.length)return false;busy=true;
+const s=list[idx],a=POS[s.f],b=POS[s.t];
+const e=document.createElementNS(NS,'circle');e.setAttribute('r',s.e?4:6);
+if(s.e){e.setAttribute('fill','none');e.setAttribute('stroke','#D85A30');e.setAttribute('stroke-width','1.5')}else e.setAttribute('fill','#1D9E75');
+e.setAttribute('cx',a[0]);e.setAttribute('cy',a[1]);G.appendChild(e);
+say(s,idx,list.length);
+if(s.f===s.t){mark(s.t);await seg(e,[a[0],a[1]-14],[a[0],a[1]+14])}else{mark(s.f);await seg(e,a,b);mark(s.t)}
+e.remove();idx++;busy=false;return true}
+function stop(){run++;play.textContent='Play'}
+function reset(){stop();idx=0;busy=false;log.textContent='';G.textContent='';mark(null)}
+play.onclick=async()=>{
+if(play.textContent==='Pause'){stop();return}
+if(idx>=SC[cur].length)reset();
+const my=++run;play.textContent='Pause';
+while(run===my&&await doStep())await new Promise(r=>setTimeout(r,500/SP));
+if(run===my)play.textContent='Play'};
+document.getElementById('step').onclick=()=>{stop();if(idx>=SC[cur].length)reset();doStep()};
+document.getElementById('reset').onclick=reset;
+document.getElementById('sp').oninput=function(){SP=+this.value;spo.textContent=SP.toFixed(1)+'x'};
+document.querySelectorAll('[data-sc]').forEach(b=>b.onclick=()=>{cur=b.dataset.sc;
+document.querySelectorAll('[data-sc]').forEach(x=>x.setAttribute('aria-pressed',x===b));reset();if(!REDUCED)play.click()});
+if(!REDUCED)play.click();
+</script>
+</body>
+</html>

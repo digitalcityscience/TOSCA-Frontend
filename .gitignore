@@ -8,7 +8,8 @@ pnpm-debug.log*
 lerna-debug.log*
 
 node_modules
-docs
+docs/reference/
+docs-local/
 dist
 dist-ssr
 auto-imports.d.ts
