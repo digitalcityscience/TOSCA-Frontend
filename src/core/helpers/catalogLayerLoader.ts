@@ -23,6 +23,7 @@ import {
 } from "@store/map";
 import type { AddLayerObject } from "maplibre-gl";
 import { reportDeveloperError } from "./userFacingError";
+import { TOSCA_ATTRIBUTES, TOSCA_MEMBER_ID, TOSCA_STYLE_ID } from "./styleProfile";
 
 /**
  * Headless "Add as Layer" logic for catalog layers (UST-03).
@@ -156,7 +157,7 @@ async function loadSupplementalStyle(
             isDefault: false,
             layers: selectCatalogStyleLayers(style.layers as CatalogGroupStyleLayer[], reference, layerName)
                 .map((layer: CatalogGroupStyleLayer) => ({ ...layer })),
-            attributes: catalogStyle.attributes ?? style.metadata?.["tosca:attributes"],
+            attributes: catalogStyle.attributes ?? style.metadata?.[TOSCA_ATTRIBUTES],
             ...(typeof style.sprite === "string" ? { spriteUrl: style.sprite } : {}),
         } satisfies MapLayerStyleOption;
     } catch (error) {
@@ -208,7 +209,7 @@ export async function loadCatalogLayerStyling(
                     title: reference.title ?? reference.name,
                     isDefault: index === 0,
                     layers: selectedLayers.map((layer: CatalogGroupStyleLayer) => ({ ...layer })),
-                    attributes: reference.attributes ?? style.metadata?.["tosca:attributes"],
+                    attributes: reference.attributes ?? style.metadata?.[TOSCA_ATTRIBUTES],
                     ...(typeof style.sprite === "string" ? { spriteUrl: style.sprite } : {}),
                 } satisfies MapLayerStyleOption;
             } catch (styleError) {
@@ -290,8 +291,8 @@ export async function addCatalogVectorLayer(
             ...layer,
             metadata: {
                 ...(layer.metadata ?? {}),
-                "tosca:member-id": "standalone",
-                "tosca:style-id": "standalone-style",
+                [TOSCA_MEMBER_ID]: "standalone",
+                [TOSCA_STYLE_ID]: "standalone-style",
             },
         }));
         if (selectedStyle?.spriteUrl !== undefined) {

@@ -1,5 +1,6 @@
 import type { PopupAttributeDefinition, PopupAttributeFeature } from "../../store/geoserver";
 import type { LayerObjectWithAttributes } from "../../store/map";
+import { toscaMemberId } from "./styleProfile";
 
 /**
  * Capture the matching style's popup contribution before deduplicating features.
@@ -35,7 +36,7 @@ export function withPopupAttributes(feature: PopupAttributeFeature, owners: Laye
         const manifest = owner.groupManifest;
         const index = [owner.id, ...(owner.companionLayerIds ?? [])].indexOf(feature.layer?.id ?? "");
         const raw = manifest.layers[index];
-        const member = manifest.members.find((candidate) => candidate.id === (feature.popupMemberId ?? raw?.metadata?.["tosca:member-id"]) ||
+        const member = manifest.members.find((candidate) => candidate.id === (feature.popupMemberId ?? toscaMemberId(raw)) ||
             (raw !== undefined && (candidate.render_layer_ids ?? candidate.effective_style_layer_ids ?? []).includes(raw.id))) ??
             (feature.layer === undefined ? manifest.members.find((candidate) => owner.groupSourceIds?.[candidate.source_key ?? candidate.source_alias] === feature.source) : undefined);
         if (member !== undefined) {

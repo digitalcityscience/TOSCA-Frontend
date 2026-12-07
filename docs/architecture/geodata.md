@@ -84,7 +84,7 @@ In-app editing works on the layer record and the live map only. Nothing is saved
 `MapLayerListingItem.vue` picks the legend of a layer in this order.
 
 1. A group with a legend link in its manifest shows that image.
-2. A layer with `mbStyleLayers` (and groups without a legend link) shows `MapStyleLegend.vue`. `createMapStyleLegendEntries` reads color literals, opacity, size and sprite icons from the style layers. A label comes from the `tosca:legend-label` metadata or the layer id.
+2. A layer with `mbStyleLayers` (and groups without a legend link) shows `MapStyleLegend.vue`. `createMapStyleLegendEntries` reads color literals, opacity, size and sprite icons from the style layers. The label comes from `src/core/helpers/styleProfile.ts:toscaLegendLabel`: the first non-empty of the `tosca:legend-label`, `legend-label` and `title` metadata of the style layer. Without one, the label is the layer id with `-` and `_` replaced by spaces.
 3. Other layers show a GeoServer legend image. `resolveLegendUrl` prefers the `LegendURL` in the WMS capabilities and builds a `GetLegendGraphic` URL otherwise. The image is hidden for vector layers whose color the user can edit.
 
 ### Popups and attributes
@@ -94,7 +94,7 @@ In-app editing works on the layer record and the live map only. Nothing is saved
 1. `queryRenderedFeatures` collects vector features from layers that `layersOnMap` owns.
 2. `pickDeckObjects` collects deck.gl hits.
 3. Visible raster layers get a WMS `GetFeatureInfo` request.
-4. `withPopupAttributes` attaches the attribute definitions of the active style, or of the group member. `popupPropertyRows` picks the fields and the label in the current locale. Without a definition, all properties show.
+4. `withPopupAttributes` attaches the attribute definitions of the active style, or of the group member. `popupPropertyRows` picks the fields and the label in the current locale. Without a definition, all properties show. The definitions of a style document are its `tosca:attributes` metadata. `src/core/helpers/styleProfile.ts` is the only module that spells the `tosca:` keys: it holds the key constants, the types `ToscaStyleMetadata` and `ToscaLayerMetadata`, and the readers `toscaAttributes`, `toscaMemberId` and `toscaStyleId`. A reader returns nothing for a missing or malformed value.
 5. `MapAttributeDialog.vue` renders the rows inside a MapLibre popup.
 
 ### Filtering

@@ -21,6 +21,7 @@ import {
 import { type AddLayerObject } from "maplibre-gl";
 import { type GeoStoryDetail, type GeoStoryLayerLink } from "@store/geostory";
 import { isNullOrEmpty } from "./functions";
+import { TOSCA_ATTRIBUTES } from "./styleProfile";
 
 interface GeoserverStore {
     getLayerInformation: (
@@ -116,7 +117,7 @@ async function loadSelectedVectorStyle(
     const spriteUrl = document?.sprite;
     return {
         id: assignment.style_id,
-        attributes: assignment.attributes ?? (document?.metadata as Record<string, import("../../store/geoserver").PopupAttributeDefinition[]> | undefined)?.["tosca:attributes"],
+        attributes: assignment.attributes ?? (document?.metadata as Record<string, import("../../store/geoserver").PopupAttributeDefinition[]> | undefined)?.[TOSCA_ATTRIBUTES],
         layers: selectedLayers.map((layer) => ({ ...layer })),
         ...(typeof spriteUrl === "string" ? { spriteUrl } : {}),
     };
@@ -127,7 +128,7 @@ async function loadSelectedVectorStyle(
  *
  * @remarks
  * Geostory style assignments accept an optional `attributes` array. Selected
- * vector styles prefer that array over top-level `metadata["tosca:attributes"]`
+ * vector styles prefer that array over the top-level `tosca:attributes` metadata
  * in the MBStyle document. Raster layers prefer the selected assignment's array
  * and fall back to the default style reference. Empty arrays remain explicit
  * contributions of no fields, rather than requests to show every property.

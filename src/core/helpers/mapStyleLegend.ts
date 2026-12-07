@@ -1,3 +1,5 @@
+import { toscaLegendLabel, toscaMemberId, toscaStyleId } from "./styleProfile";
+
 export type MapStyleLegendKind =
     | "circle"
     | "fill"
@@ -85,12 +87,8 @@ export function createMapStyleLegendEntries(
             ? layer.id
             : `style-layer-${index + 1}`;
 
-        const memberId = isRecord(layer.metadata) && typeof layer.metadata["tosca:member-id"] === "string"
-            ? layer.metadata["tosca:member-id"]
-            : undefined;
-        const styleId = isRecord(layer.metadata) && typeof layer.metadata["tosca:style-id"] === "string"
-            ? layer.metadata["tosca:style-id"]
-            : undefined;
+        const memberId = toscaMemberId(layer);
+        const styleId = toscaStyleId(layer);
         const spriteId = styleId === undefined ? undefined : context?.styles[styleId]?.sprite_id;
         const spriteUrl = spriteId === null || spriteId === undefined
             ? undefined
@@ -105,7 +103,7 @@ export function createMapStyleLegendEntries(
 
         return [{
             id: memberId === undefined ? id : `${memberId}:${id}`,
-            label: resolveLegendLabel(layer.metadata, id),
+            label: toscaLegendLabel(layer) ?? id.replaceAll(/[-_]+/g, " "),
             kind,
             colors: colors.length > 0 ? colors : defaultColors[kind],
             opacity: resolveNumber(paint, opacityProperties[kind], 1),
@@ -122,16 +120,6 @@ export function createMapStyleLegendEntries(
                 }),
         }];
     });
-}
-
-function resolveLegendLabel(metadata: unknown, id: string): string {
-    if (isRecord(metadata)) {
-        for (const key of ["tosca:legend-label", "legend-label", "title"]) {
-            const value = metadata[key];
-            if (typeof value === "string" && value.trim() !== "") return value.trim();
-        }
-    }
-    return id.replaceAll(/[-_]+/g, " ");
 }
 
 function resolveLegendSize(kind: MapStyleLegendKind, paint: Record<string, unknown>): number | undefined {

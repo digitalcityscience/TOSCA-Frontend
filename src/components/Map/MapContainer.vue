@@ -9,6 +9,7 @@ import maplibre, { type MapMouseEvent, type Map } from "maplibre-gl"
 import { h, nextTick, onBeforeUnmount, onMounted, ref, render } from "vue";
 import { useI18n } from "vue-i18n";
 import { useMapStore } from "@store/map";
+import { toscaMemberId } from "@helpers/styleProfile";
 import { withPopupAttributes } from "../../core/helpers/popupAttributes"
 import { highlightWalkabilitySelection } from "../../core/helpers/walkabilitySelection"
 import MapAttributeDialog from "./MapAttributeDialog.vue"
@@ -212,7 +213,7 @@ async function showAttributePopup(event: MapMouseEvent): Promise<void> {
                     if (source === undefined) return []
                     const renderIds = member.render_layer_ids ?? member.effective_style_layer_ids ?? []
                     const visible = layer.groupManifest!.layers.some((raw, index) => {
-                        if (raw.metadata?.["tosca:member-id"] !== member.id && !renderIds.includes(raw.id)) return false
+                        if (toscaMemberId(raw) !== member.id && !renderIds.includes(raw.id)) return false
                         const runtimeId = [layer.id, ...(layer.companionLayerIds ?? [])][index]
                         return runtimeId !== undefined && mapStore.map.getLayoutProperty(runtimeId, "visibility") !== "none"
                     })

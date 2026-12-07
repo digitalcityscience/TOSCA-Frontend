@@ -21,6 +21,7 @@ import { type MapStyleLegendContext } from "@helpers/mapStyleLegend";
 import { isEditableMapStyleColorProperty } from "@helpers/mapStyleEditing";
 import { validateSpriteUrl } from "@helpers/mapStyleBundle";
 import { useToast } from "@helpers/toast";
+import { TOSCA_MEMBER_ID, TOSCA_STYLE_ID, toscaMemberId, toscaStyleId } from "@helpers/styleProfile";
 import { registerTokenOrigin } from "../auth/authFetch";
 import { authSession } from "../auth/session";
 import { i18n } from "../core/i18n";
@@ -1281,9 +1282,7 @@ export const useMapStore = defineStore("map", () => {
             const memberLayerIds: Record<string, string[]> = {};
             manifest.layers.forEach((rawLayer, index) => {
                 const sourceAlias = typeof rawLayer.source === "string" ? rawLayer.source : undefined;
-                const styleId = typeof rawLayer.metadata?.["tosca:style-id"] === "string"
-                    ? rawLayer.metadata["tosca:style-id"] as string
-                    : undefined;
+                const styleId = toscaStyleId(rawLayer);
                 const spriteId = styleId === undefined ? undefined : manifest.styles[styleId]?.sprite_id;
                 const spriteRuntimeId = spriteId === null || spriteId === undefined
                     ? undefined
@@ -1882,8 +1881,8 @@ export const useMapStore = defineStore("map", () => {
             ...styleLayer,
             metadata: {
                 ...(styleLayer.metadata ?? {}),
-                "tosca:member-id": "standalone",
-                "tosca:style-id": "standalone-style",
+                [TOSCA_MEMBER_ID]: "standalone",
+                [TOSCA_STYLE_ID]: "standalone-style",
             },
         }));
         const nextLayerSpecs = selectedStyleLayers.map((styleLayer, index) => {
@@ -2038,8 +2037,8 @@ function resolveGroupMemberId(
     manifest: CatalogLayerGroupManifest,
     layer: CatalogGroupStyleLayer
 ): string | undefined {
-    const metadataMemberId = layer.metadata?.["tosca:member-id"];
-    if (typeof metadataMemberId === "string") return metadataMemberId;
+    const metadataMemberId = toscaMemberId(layer);
+    if (metadataMemberId !== undefined) return metadataMemberId;
 
     return manifest.members.find((member) => {
         const declaredLayerIds = [

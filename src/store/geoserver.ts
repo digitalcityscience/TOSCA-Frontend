@@ -1,5 +1,6 @@
 import { getConfig } from "../core/config";
 import { resolveGroupPopupAttributes } from "../core/helpers/groupPopupAttributes";
+import type { PopupAttributeDefinition } from "../core/helpers/styleProfile";
 /* eslint "@stylistic/indent": "off" */
 /* eslint "no-tabs": "off" */
 import { defineStore, acceptHMRUpdate } from "pinia";
@@ -202,13 +203,7 @@ export interface GeoServerFeatureTypeAttribute {
   nillable: boolean;
   binding: string;
 }
-export interface PopupAttributeDefinition {
-  name: string;
-  labels?: Record<string, string>;
-  /** Optional local presentation metadata; absent preserves catalog popup behavior. */
-  description?: Record<string, string>;
-  nullLabel?: Record<string, string>;
-}
+export type { PopupAttributeDefinition };
 
 export interface CatalogLayerStyleReference {
   attributes?: PopupAttributeDefinition[];
@@ -265,7 +260,7 @@ export interface CatalogStyleListItem {
  * Catalog style references and list items accept an optional `attributes` array.
  * Explicit reference attributes take precedence over catalog list metadata.
  * Standalone MBStyle loading can fall back to top-level
- * `metadata["tosca:attributes"]` in the original style JSON.
+ * `tosca:attributes` metadata of the original style JSON (see `styleProfile.ts`).
  *
  * @example
  * ```json
