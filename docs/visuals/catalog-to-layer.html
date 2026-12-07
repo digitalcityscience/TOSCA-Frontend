@@ -1,0 +1,201 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>From catalog request to drawn layer</title>
+<style>
+:root{
+  --bg:#ffffff;--surface:#f6f7f8;--border:#d9dde2;--border-strong:#aab1b9;--text:#1c2024;--text-secondary:#5f6b76;--accent:#0f766e;
+  --teal-fill:#e1f5ee;--teal-line:#0f6e56;--teal-th:#085041;
+  --purple-fill:#eeedfe;--purple-line:#534ab7;--purple-th:#3c3489;
+  --coral-fill:#faece7;--coral-line:#993c1d;--coral-th:#712b13;
+}
+@media (prefers-color-scheme: dark){:root{
+  --bg:#14171a;--surface:#1d2226;--border:#343b42;--border-strong:#56606a;--text:#e8ebee;--text-secondary:#9aa5b1;--accent:#2dd4bf;
+  --teal-fill:#04342c;--teal-line:#5dcaa5;--teal-th:#9fe1cb;
+  --purple-fill:#26215c;--purple-line:#afa9ec;--purple-th:#cecbf6;
+  --coral-fill:#4a1b0c;--coral-line:#f0997b;--coral-th:#f5c4b3;
+}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--text);font:16px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif}
+main{max-width:760px;margin:0 auto;padding:20px 16px 32px}
+h1{font-size:24px;line-height:1.25;margin:0 0 6px}
+.lead{margin:0 0 12px;color:var(--text-secondary)}
+details{margin:0 0 14px;font-size:14px;color:var(--text-secondary)}
+summary{cursor:pointer;color:var(--accent);font-weight:600}
+details ul{margin:6px 0 0;padding-left:20px}
+.sr-only{position:absolute;width:1px;height:1px;margin:-1px;padding:0;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap;border:0}
+button{font:inherit;font-size:14px;color:var(--text);background:var(--surface);border:1px solid var(--border);border-radius:8px;padding:6px 12px;cursor:pointer}
+button:hover{border-color:var(--accent)}
+button:focus-visible,input:focus-visible,summary:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+button[aria-pressed="true"]{background:var(--accent);border-color:var(--accent);color:var(--bg)}
+.controls{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin:0 0 10px}
+.speed{display:flex;align-items:center;gap:8px;font-size:13px;color:var(--text-secondary);margin-left:auto}
+.speed input{width:110px;accent-color:var(--accent)}
+#spo{min-width:32px}
+.legend{display:flex;gap:16px;flex-wrap:wrap;font-size:12px;color:var(--text-secondary);margin:0 0 6px}
+.legend svg{vertical-align:-1px}
+.diagram{overflow-x:auto}
+.diagram svg{display:block;width:100%;min-width:560px;height:auto}
+.box{fill:var(--surface);stroke:var(--border-strong);stroke-width:.5}
+.th{font-size:14px;font-weight:500;fill:var(--text)}
+.ts{font-size:12px;fill:var(--text-secondary)}
+.c-teal rect{fill:var(--teal-fill);stroke:var(--teal-line)}.c-teal .th{fill:var(--teal-th)}.c-teal .ts{fill:var(--teal-line)}
+.c-purple rect{fill:var(--purple-fill);stroke:var(--purple-line)}.c-purple .th{fill:var(--purple-th)}.c-purple .ts{fill:var(--purple-line)}
+.c-coral rect{fill:var(--coral-fill);stroke:var(--coral-line)}.c-coral .th{fill:var(--coral-th)}.c-coral .ts{fill:var(--coral-line)}
+#log{min-height:120px;margin-top:8px}
+.node.on rect{stroke:var(--accent);stroke-width:2}
+.row{display:grid;grid-template-columns:190px minmax(0,1fr);gap:10px;font-size:13px;padding:6px 0;border-bottom:.5px solid var(--border)}
+.row .dot{display:inline-block;width:8px;height:8px;border-radius:50%;margin-right:8px}
+.row code{font-size:12px;overflow-wrap:anywhere}
+.row .note{color:var(--text-secondary);font-size:12px}
+footer{margin-top:16px;font-size:12px;color:var(--text-secondary)}
+footer p{margin:0 0 4px}
+@media (max-width:520px){.row{grid-template-columns:minmax(0,1fr);gap:2px}.speed{margin-left:0}}
+</style>
+</head>
+<body>
+<main>
+<h1>From catalog request to drawn layer</h1>
+<p class="lead">How the web app turns a catalog entry or an external service into a layer on the map, with the function or request behind each step.</p>
+<details open><summary>How to read this</summary>
+<ul>
+<li>Pick a scenario, then press Play or Step. The token moves between the boxes; the active boxes are outlined.</li>
+<li>The log names the function (<code>path:symbol</code>) or the HTTP request behind each move. "No HTTP" means it happens inside the web app.</li>
+<li>Vector and raster layers come from the TOSCA backend catalog and GeoServer, and carry the access token. External OGC API layers go to the external service with a plain fetch and no token.</li>
+<li>The speed slider changes the pace. Reset starts the scenario again.</li>
+</ul></details>
+<h2 class="sr-only">Animated flow between the Datastores sidebar, stores, the map, the OGC worker, the TOSCA backend, GeoServer and an external service, with a log naming the call behind each movement.</h2>
+<div class="controls">
+<button type="button" class="sc" data-s="vector" aria-pressed="true">Vector layer</button>
+<button type="button" class="sc" data-s="raster" aria-pressed="false">Raster layer</button>
+<button type="button" class="sc" data-s="external" aria-pressed="false">External OGC API layer</button>
+<button type="button" id="play" aria-pressed="false">Play</button>
+<button type="button" id="step">Step</button>
+<button type="button" id="reset">Reset</button>
+<label class="speed">Speed
+<input type="range" id="sp" min="0.4" max="2" step="0.1" value="1" oninput="SP=+this.value;spo.textContent=SP.toFixed(1)+'x'">
+<span id="spo">1.0x</span></label>
+</div>
+<div class="legend">
+<span><svg width="12" height="12" aria-hidden="true"><circle cx="6" cy="6" r="5" fill="#1D9E75"/></svg> Call or request going out</span>
+<span><svg width="12" height="12" aria-hidden="true"><circle cx="6" cy="6" r="4" fill="none" stroke="#1D9E75" stroke-width="1.5"/></svg> Answer or data coming back</span>
+<span><svg width="12" height="12" aria-hidden="true"><rect x="1" y="1" width="10" height="10" rx="2" fill="none" stroke="#0f6e56"/></svg> Outside the browser</span>
+</div>
+<div class="diagram">
+<svg viewBox="0 0 680 390" role="img">
+<title>From catalog request to drawn layer</title>
+<desc>The Datastores sidebar calls stores and a loader in the web app. Stores talk to the TOSCA backend, GeoServer and an external service. The map store adds layers to MapLibre or deck.gl.</desc>
+<rect x="8" y="10" width="470" height="372" rx="8" fill="none" stroke="var(--border-strong)" stroke-width="0.5" stroke-dasharray="4 4"/>
+<text class="ts" x="20" y="28">Web app (browser)</text>
+<g class="node" id="n-sb"><rect class="box" x="16" y="40" width="136" height="56" rx="8"/><text class="th" x="84" y="59" text-anchor="middle" dominant-baseline="central">Datastores sidebar</text><text class="ts" x="84" y="78" text-anchor="middle" dominant-baseline="central">Data/Workspace/*</text></g>
+<g class="node" id="n-gs"><rect class="box" x="172" y="40" width="136" height="56" rx="8"/><text class="th" x="240" y="59" text-anchor="middle" dominant-baseline="central">useGeoserverStore</text><text class="ts" x="240" y="78" text-anchor="middle" dominant-baseline="central">store/geoserver.ts</text></g>
+<g class="node" id="n-ed"><rect class="box" x="328" y="40" width="136" height="56" rx="8"/><text class="th" x="396" y="59" text-anchor="middle" dominant-baseline="central">External sources store</text><text class="ts" x="396" y="78" text-anchor="middle" dominant-baseline="central">externalDataSources.ts</text></g>
+<g class="node" id="n-ld"><rect class="box" x="16" y="130" width="136" height="56" rx="8"/><text class="th" x="84" y="149" text-anchor="middle" dominant-baseline="central">catalogLayerLoader</text><text class="ts" x="84" y="168" text-anchor="middle" dominant-baseline="central">core/helpers</text></g>
+<g class="node" id="n-ms"><rect class="box" x="172" y="130" width="136" height="56" rx="8"/><text class="th" x="240" y="149" text-anchor="middle" dominant-baseline="central">useMapStore</text><text class="ts" x="240" y="168" text-anchor="middle" dominant-baseline="central">store/map.ts</text></g>
+<g class="node" id="n-og"><rect class="box" x="328" y="130" width="136" height="56" rx="8"/><text class="th" x="396" y="149" text-anchor="middle" dominant-baseline="central">useOgcLayersStore</text><text class="ts" x="396" y="168" text-anchor="middle" dominant-baseline="central">store/ogcLayers.ts</text></g>
+<g class="node" id="n-ml"><rect class="box" x="172" y="220" width="136" height="56" rx="8"/><text class="th" x="240" y="239" text-anchor="middle" dominant-baseline="central">MapLibre map</text><text class="ts" x="240" y="258" text-anchor="middle" dominant-baseline="central">Draws the layers</text></g>
+<g class="node" id="n-dk"><rect class="box" x="172" y="310" width="136" height="56" rx="8"/><text class="th" x="240" y="329" text-anchor="middle" dominant-baseline="central">deck.gl overlay</text><text class="ts" x="240" y="348" text-anchor="middle" dominant-baseline="central">Binary chunks</text></g>
+<g class="node" id="n-wk"><rect class="box" x="328" y="310" width="136" height="56" rx="8"/><text class="th" x="396" y="329" text-anchor="middle" dominant-baseline="central">OGC worker</text><text class="ts" x="396" y="348" text-anchor="middle" dominant-baseline="central">ogcFeatureLoader.worker</text></g>
+<g class="node c-teal" id="n-bk"><rect class="box" x="500" y="40" width="164" height="56" rx="8"/><text class="th" x="582" y="59" text-anchor="middle" dominant-baseline="central">TOSCA backend</text><text class="ts" x="582" y="78" text-anchor="middle" dominant-baseline="central">Catalog, external catalog</text></g>
+<g class="node c-teal" id="n-gx"><rect class="box" x="500" y="220" width="164" height="56" rx="8"/><text class="th" x="582" y="239" text-anchor="middle" dominant-baseline="central">GeoServer</text><text class="ts" x="582" y="258" text-anchor="middle" dominant-baseline="central">Tiles, WMS, legends</text></g>
+<g class="node c-teal" id="n-xs"><rect class="box" x="500" y="310" width="164" height="56" rx="8"/><text class="th" x="582" y="329" text-anchor="middle" dominant-baseline="central">External service</text><text class="ts" x="582" y="348" text-anchor="middle" dominant-baseline="central">OGC API Features</text></g>
+<g id="dots"></g>
+</svg>
+</div>
+<div id="log" role="log" aria-live="polite"></div>
+<footer>
+<p>Explains <a href="../architecture/geodata.md">Geodata</a>: the sections "From catalog request to drawn layer", "Styles and sprites" and "The external catalog".</p>
+</footer>
+</main>
+<script>
+const NS='http://www.w3.org/2000/svg',G=document.getElementById('dots'),log=document.getElementById('log');
+let SP=1,PLAYING=false,sc='vector',i=0,busy=false;
+const spo=document.getElementById('spo'),play=document.getElementById('play');
+const L=484,g0=113,g1=203,g2=293;
+// Paths run through the gaps between box rows so tokens do not cross boxes.
+const P={
+sbgs:[[84,68],[240,68]],
+sbbk:[[84,68],[240,68],[240,g0],[L,g0],[L,68],[500,68]],
+gsbk:[[240,68],[240,g0],[L,g0],[L,68],[500,68]],
+bksb:[[500,68],[L,68],[L,g0],[240,g0],[240,68],[84,68]],
+sbstyle:[[84,68],[84,g0],[L,g0],[L,68],[500,68]],
+sbld:[[84,68],[84,158]],
+ldms:[[84,158],[240,158]],
+msml:[[240,158],[240,248]],
+mlgx:[[240,248],[500,248]],
+msgx:[[240,158],[240,g1],[L,g1],[L,248],[500,248]],
+sbed:[[84,68],[84,g0],[396,g0],[396,68]],
+edbk:[[396,68],[396,g0],[L,g0],[L,68],[500,68]],
+sbog:[[84,68],[84,g0],[396,g0],[396,158]],
+ogxs:[[396,158],[396,g1],[L,g1],[L,338],[500,338]],
+xsog:[[500,338],[L,338],[L,g1],[396,g1],[396,158]],
+ogmsml:[[396,158],[240,158],[240,248]],
+msog:[[240,158],[396,158]],
+ogwk:[[396,158],[396,338]],
+wkxs:[[396,338],[500,338]],
+wkdk:[[396,338],[396,g2],[240,g2],[240,338]]
+};
+const S={
+vector:{c:'#1D9E75',n:'Vector',s:[
+['sb','gs','sbgs',0,'Map view','src/views/MapView.vue:onMounted > store/geoserver.ts:getWorkspaceList','No HTTP. The Datastores sidebar renders only when the datastores feature is on.'],
+['gs','bk','gsbk',0,'useGeoserverStore','GET /api/v1/catalog/providers, then the workspaces of every provider (buildCatalogWorkspacesUrl)','getProviderList first, then one request per provider in parallel.'],
+['bk','sb','bksb',1,'TOSCA backend','store/geoserver.ts:getProviderList > registerTokenOrigin(provider.base_url)','One flat workspace list, each workspace keeps its provider. Every provider base_url becomes a token origin.'],
+['sb','bk','sbbk',0,'WorkspaceListingItem.vue','store/geoserver.ts:getLayerList','Reads the layers and groups of the opened workspace from the backend catalog.'],
+['sb','bk','sbbk',0,'Layer card','store/geoserver.ts:getLayerDetail','Called with the resource link of the layer. The detail is stored with its provider and workspace.'],
+['sb','bk','sbstyle',0,'WorkspaceLayerListingItem.vue','core/helpers/catalogLayerLoader.ts:loadCatalogLayerStyling > getStyleList, getLayerStyling','Style list is cached per provider. Only JSON (MapLibre style) documents are used; SLD, 400 or 406 gives no style.'],
+['sb','ld','sbld',0,'Add to map','core/helpers/catalogLayerLoader.ts:addCatalogVectorLayer','The vector card calls the loader with the detail, the workspace and the styling bundle.'],
+['ld','ms','ldms',0,'catalogLayerLoader','store/map.ts:addMapDataSource (sourceProtocol wmts)','No HTTP. A MapLibre vector tile source with a GeoServer GetTile template for application/vnd.mapbox-vector-tile.'],
+['ms','ml','msml',0,'useMapStore','store/map.ts:addMapLayer, addCompanionLayer, acquireMapSprite, add2MapLayerList','No HTTP. The first style layer is the main layer, further ones are companions. The sprite is registered once per URL. The layer is then recorded in layersOnMap.'],
+['ml','gx','mlgx',0,'MapLibre map','GET {provider base_url}/... GetTile (application/vnd.mapbox-vector-tile)','auth/authFetch.ts:transformMapRequest adds the Bearer token because the origin is registered.']]},
+raster:{c:'#7F77DD',n:'Raster',s:[
+['sb','bk','sbbk',0,'Datastores sidebar','store/geoserver.ts:getWorkspaceList, getLayerList','Same start as the vector layer: providers, workspaces, then the layers of the workspace.'],
+['sb','bk','sbbk',0,'Layer card','store/geoserver.ts:getLayerDetail','The raster card reads the coverage detail.'],
+['sb','ld','sbld',0,'Add to map','core/helpers/catalogLayerLoader.ts:addCatalogRasterLayer','The raster card calls the loader. No style download is needed.'],
+['ld','ms','ldms',0,'catalogLayerLoader','store/map.ts:addMapDataSource (sourceProtocol wms)','No HTTP. A MapLibre raster source with a WMS GetMap tile template. A time dimension adds a TIME parameter.'],
+['ms','ml','msml',0,'useMapStore','store/map.ts:addMapLayer > map.addLayer, add2MapLayerList','No HTTP. A raster layer goes below the first non-raster layer that MapLibre can anchor on.'],
+['ml','gx','mlgx',0,'MapLibre map','GET {provider base_url}/... WMS GetMap','transformMapRequest adds the Bearer token for registered origins.'],
+['ms','gx','msgx',0,'MapLayerListingItem.vue','components/Map/Layer/MapLayerListingItem.vue > store/geoserver.ts:resolveLegendUrl','Prefers the LegendURL of the WMS capabilities, otherwise builds a GetLegendGraphic URL. The legend is an image.'],
+['ml','gx','mlgx',0,'Map click','components/Map/MapContainer.vue > store/geoserver.ts:queryRasterFeatureInfo','WMS GetFeatureInfo through authFetch, JSON first, then text. The answer fills the attribute popup.']]},
+external:{c:'#D85A30',n:'External',s:[
+['sb','ed','sbed',0,'WorkspaceListing.vue','store/externalDataSources.ts:loadExternalServices, loadExternalCategories','Called on mount. getExternalCategory runs when a category accordion body mounts.'],
+['ed','bk','edbk',0,'useExternalDataSourcesStore','GET /api/v1/catalog/external-services and /external-categories','Both go to the TOSCA backend, which holds the catalog.'],
+['sb','og','sbog',0,'ExternalCategoryItem.vue','store/ogcLayers.ts:addCategoryItemLayer > addLayer','Resolves the dataset and collection of the item, then addLayer reads queryables and counts matches.'],
+['og','xs','ogxs',0,'useOgcLayersStore','GET <service>/collections/... (store/externalDataSources.ts:fetchExternalJson)','A plain fetch to the external service. No access token is sent.'],
+['xs','og','xsog',1,'External service','store/ogcLayers.ts:modeFor(totalMatched, maxFeatures)','Count at most the limit (max_features or OGC_API_MAX_FEATURES, 10,000): mode "all". Otherwise mode "viewport".'],
+['og','ml','ogmsml',0,'useOgcLayersStore','core/helpers/externalLayers.ts:addExternalGeoJSONLayer > addMapDataSource, addMapLayer','No HTTP. A MapLibre GeoJSON source filled with the fetched features.'],
+['ms','og','msog',0,'Load all','components/Map/Layer/OgcLayerQueryControls.vue > store/ogcLayers.ts:loadAll','The MapLibre layer is replaced by a deck.gl layer (addDeckGeoJsonLayer), then runFullLoad starts.'],
+['og','wk','ogwk',0,'useOgcLayersStore','core/helpers/ogcFeatureLoader.ts:loadAllOgcFeatures > new Worker(ogcFeatureLoader.worker.ts)','The worker gets the first page URL, the concurrency and max_features.'],
+['wk','xs','wkxs',0,'OGC worker','GET <items page URL> (core/workers/ogcFeatureLoader.worker.ts)','Plain fetch, no token. Remaining pages load 6 at a time when the server pages by offset, otherwise next links one by one.'],
+['wk','dk','wkdk',1,'OGC worker','postMessage chunk > store/map.ts:appendDeckGeoJsonChunk','Each page is a binary chunk (featuresToDeckChunk), transferred without a copy. deck.gl draws one layer per chunk.']]}
+};
+function node(id,on){document.getElementById('n-'+id).classList.toggle('on',on)}
+function put(e,p){e.setAttribute('cx',p[0]);e.setAttribute('cy',p[1])}
+function dot(c,back){const e=document.createElementNS(NS,'circle');e.setAttribute('r',back?4:6);if(back){e.setAttribute('fill','none');e.setAttribute('stroke',c);e.setAttribute('stroke-width','1.5')}else e.setAttribute('fill',c);put(e,[-20,-20]);G.appendChild(e);return e}
+function seg(el,a,b){return new Promise(r=>{const d=Math.hypot(b[0]-a[0],b[1]-a[1]);let k=0,last=performance.now();(function f(t){k=Math.min(1,k+Math.max(0,t-last)*0.2*SP/Math.max(d,1));last=t;put(el,[a[0]+(b[0]-a[0])*k,a[1]+(b[1]-a[1])*k]);k<1?requestAnimationFrame(f):r()})(last)})}
+async function mv(el,p){for(let j=1;j<p.length;j++)await seg(el,p[j-1],p[j])}
+function say(R,n,actor,call,note){
+const row=document.createElement('div');row.className='row';
+const a=document.createElement('div');const b=document.createElement('span');b.className='dot';b.style.background=R.c;
+a.appendChild(b);a.appendChild(document.createTextNode(n+'. '+actor));
+const c=document.createElement('div');const code=document.createElement('code');code.textContent=call;
+const t=document.createElement('div');t.className='note';t.textContent=note;
+c.appendChild(code);c.appendChild(t);row.appendChild(a);row.appendChild(c);log.insertBefore(row,log.firstChild)}
+async function step(){
+const R=S[sc];if(busy||i>=R.s.length)return false;busy=true;
+const [f,t,p,back,actor,call,note]=R.s[i];
+node(f,true);node(t,true);say(R,i+1,actor,call,note);
+const d=dot(R.c,back);await mv(d,P[p]);d.remove();
+setTimeout(()=>{node(f,false);node(t,false)},250);
+i++;busy=false;return i<R.s.length}
+async function loop(){while(PLAYING){const more=await step();if(!more){PLAYING=false;paint();break}await new Promise(r=>setTimeout(r,500/SP))}}
+function paint(){play.textContent=PLAYING?'Pause':'Play';play.setAttribute('aria-pressed',PLAYING)}
+play.onclick=()=>{PLAYING=!PLAYING;paint();if(PLAYING)loop()};
+document.getElementById('step').onclick=()=>{PLAYING=false;paint();step()};
+function reset(){PLAYING=false;paint();i=0;busy=false;G.replaceChildren();log.replaceChildren();document.querySelectorAll('.node').forEach(n=>n.classList.remove('on'))}
+document.getElementById('reset').onclick=reset;
+document.querySelectorAll('.sc').forEach(b=>b.onclick=()=>{sc=b.dataset.s;document.querySelectorAll('.sc').forEach(x=>x.setAttribute('aria-pressed',x===b));reset()});
+</script>
+</body>
+</html>
