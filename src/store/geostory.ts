@@ -227,7 +227,7 @@ export interface GeoStorySceneSimulation {
  * @remarks
  * `render_layers` are MapLibre layer specifications, bottom to top, with opacity
  * and feature selection already applied. Each carries
- * `metadata["tosca:member-id"]` (the scene layer id), so a scene can be drawn as
+ * the `tosca:member-id` metadata (the scene layer id), so a scene can be drawn as
  * a layer-group manifest with one member per scene layer.
  */
 export interface GeoStoryScene {

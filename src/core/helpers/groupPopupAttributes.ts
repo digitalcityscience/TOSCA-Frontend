@@ -1,10 +1,11 @@
-import type { CatalogLayerGroupManifest, PopupAttributeDefinition } from "../../store/geoserver";
+import type { CatalogLayerGroupManifest } from "../../store/geoserver";
+import { toscaAttributes } from "./styleProfile";
 
 /**
  * Load popup attribute metadata omitted by older group manifests.
  *
  * @remarks
- * Reads top-level `metadata["tosca:attributes"]` from each referenced MBStyle
+ * Reads the top-level `tosca:attributes` metadata from each referenced MBStyle
  * document when `styles[styleId].attributes` is absent. Explicit manifest lists,
  * including empty arrays, take precedence. Requests for the same URL are shared
  * within this call; SLD styles are skipped. Missing or malformed metadata leaves
@@ -33,10 +34,8 @@ export async function resolveGroupPopupAttributes(
                 request = loadStyle(style.href);
                 requests.set(style.href, request);
             }
-            const document = await request;
-            if (!isRecord(document) || !isRecord(document.metadata)) return [key, style] as const;
-            const attributes = document.metadata["tosca:attributes"];
-            if (!isAttributeList(attributes)) return [key, style] as const;
+            const attributes = toscaAttributes(await request);
+            if (attributes === undefined) return [key, style] as const;
             return [key, { ...style, attributes }] as const;
         } catch (error) {
             console.warn(`Could not load popup attributes for group style ${style.name}`, error);
@@ -44,15 +43,4 @@ export async function resolveGroupPopupAttributes(
         }
     }));
     return Object.fromEntries(entries);
-}
-
-function isRecord(value: unknown): value is Record<string, unknown> {
-    return value !== null && typeof value === "object" && !Array.isArray(value);
-}
-
-function isAttributeList(value: unknown): value is PopupAttributeDefinition[] {
-    return Array.isArray(value) && value.every((attribute: unknown) => isRecord(attribute) &&
-        typeof attribute.name === "string" &&
-        (attribute.labels === undefined || (isRecord(attribute.labels) &&
-            Object.values(attribute.labels).every((label) => typeof label === "string"))));
 }

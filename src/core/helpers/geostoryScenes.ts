@@ -1,4 +1,5 @@
 import { resolveGroupPopupAttributes } from "./groupPopupAttributes";
+import { toscaStyleId } from "./styleProfile";
 import {
     buildCatalogResourceUrl,
     type CatalogLayerGroupManifest,
@@ -19,7 +20,7 @@ import type {
  * @remarks
  * The backend builds scene `render_layers` and the story `map` block with the same
  * code as layer-group manifests, and tags every render layer with
- * `metadata["tosca:member-id"]` = scene layer id. A scene therefore maps onto a
+ * `tosca:member-id` metadata = scene layer id. A scene therefore maps onto a
  * group manifest with one member per drawn scene layer, which gives it the layer
  * listing entry, member legends, popups and opacity controls for free.
  */
@@ -52,8 +53,8 @@ export function sceneSourceKeys(scene: GeoStoryScene): string[] {
 /** Style ids used by a scene's render layers. */
 export function sceneStyleIds(scene: GeoStoryScene): string[] {
     const ids = scene.render_layers
-        .map((layer) => layer.metadata?.["tosca:style-id"])
-        .filter((id): id is string => typeof id === "string");
+        .map((layer) => toscaStyleId(layer))
+        .filter((id): id is string => id !== undefined);
     return [...new Set(ids)];
 }
 
