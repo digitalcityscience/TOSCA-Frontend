@@ -6,7 +6,7 @@
 <script setup lang="ts">
 import { getConfig, pickConfig } from "../../core/config";
 import maplibre, { type MapMouseEvent, type Map } from "maplibre-gl"
-import { h, nextTick, onBeforeUnmount, onMounted, ref, render } from "vue";
+import { getCurrentInstance, h, nextTick, onBeforeUnmount, onMounted, ref, render } from "vue";
 import { useI18n } from "vue-i18n";
 import { useMapStore } from "@store/map";
 import { toscaMemberId } from "@helpers/styleProfile";
@@ -34,6 +34,8 @@ import {
 
 const { t } = useI18n();
 const toast = useToast();
+// Popups render outside the app tree; give them its context so i18n and plugins resolve.
+const appContext = getCurrentInstance()?.appContext ?? null
 const mapStore = useMapStore()
 const clickedLayers = ref()
 type PopupAnchor = "center" | "top" | "bottom" | "left" | "right" | "top-left" | "top-right" | "bottom-left" | "bottom-right";
@@ -275,10 +277,12 @@ async function showAttributePopup(event: MapMouseEvent): Promise<void> {
         if (attributePopup === popup) attributePopup = undefined
     })
     await nextTick()
-    render(h(MapAttributeDialog, {
+    const dialog = h(MapAttributeDialog, {
         features,
         onSizeChange: () => clampPopupToMapViewport(popup, mapStore.map as Map),
-    }), popupContainer)
+    })
+    dialog.appContext = appContext
+    render(dialog, popupContainer)
     await nextTick()
     clampPopupToMapViewport(popup, mapStore.map as Map)
 }

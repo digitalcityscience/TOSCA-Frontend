@@ -4,7 +4,7 @@
 
 <script setup lang="ts">
 import maplibre, { type GeoJSONSource, type MapMouseEvent, type Popup } from "maplibre-gl";
-import { h, onBeforeUnmount, onMounted, render, watch } from "vue";
+import { getCurrentInstance, h, onBeforeUnmount, onMounted, render, watch, type VNode } from "vue";
 import { useI18n } from "vue-i18n";
 import { useRoute, useRouter } from "vue-router";
 import {
@@ -36,6 +36,8 @@ const mapStore = useMapStore();
 const route = useRoute();
 const router = useRouter();
 const toast = useToast();
+// Popups render outside the app tree; give them its context so i18n, router and stores resolve.
+const appContext = getCurrentInstance()?.appContext ?? null;
 let popup: Popup | undefined;
 let overlayInstalled = false;
 
@@ -345,7 +347,7 @@ function handleMapClick(event: MapMouseEvent): void {
 function showEventPopup(eventProperties: EventMapProperties, event: MapMouseEvent): void {
     popup?.remove();
     const popupContainer = document.createElement("div");
-    render(h(EventMapPopup, {
+    renderPopup(h(EventMapPopup, {
         event: eventProperties,
         onOpenDetails: () => {
             popup?.remove();
@@ -401,7 +403,7 @@ async function showClusterPopup(
 
     popup?.remove();
     const popupContainer = document.createElement("div");
-    render(h(EventClusterPopup, {
+    renderPopup(h(EventClusterPopup, {
         events: clusterEvents,
         onOpenDetails: (eventId: string) => {
             popup?.remove();
@@ -420,6 +422,11 @@ async function showClusterPopup(
     popup.on("close", () => {
         render(null, popupContainer);
     });
+}
+
+function renderPopup(vnode: VNode, container: HTMLElement): void {
+    vnode.appContext = appContext;
+    render(vnode, container);
 }
 
 function isClusterFeature(feature: maplibre.MapGeoJSONFeature): boolean {
