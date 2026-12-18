@@ -1,6 +1,6 @@
 import { getConfig } from "../core/config";
 import { defineStore, acceptHMRUpdate } from "pinia";
-import { ref, shallowRef } from "vue";
+import { ref, shallowRef, watch } from "vue";
 import {
     type CatalogLayerGroupManifest,
     type CatalogGroupStyleLayer,
@@ -10,8 +10,9 @@ import {
 } from "./geoserver";
 import { type SourceSpecification, type AddLayerObject } from "maplibre-gl";
 import { MapboxOverlay } from "@deck.gl/mapbox";
-import { type PickingInfo, type FilterContext } from "@deck.gl/core";
+import { type Layer, type PickingInfo, type FilterContext } from "@deck.gl/core";
 import { Tile3DLayer } from "@deck.gl/geo-layers";
+import { _TerrainExtension as TerrainExtension } from "@deck.gl/extensions";
 import { Tiles3DLoader } from "@loaders.gl/3d-tiles";
 import { getDistanceScales, lngLatToWorld } from "@math.gl/web-mercator";
 import { Matrix4 } from "@math.gl/core";
@@ -29,6 +30,7 @@ import { combineStyleAndUserFilter } from "@helpers/maplibreExpressions";
 import { ChunkedGeoJsonLayer } from "@helpers/deckChunkedGeoJsonLayer";
 import { SimulationReplayLayer } from "@helpers/deckSimulationReplayLayer";
 import type { DeckGeoJsonChunk } from "@helpers/deckGeoJsonChunk";
+import { deckTerrainHeightScale, DeckTerrainMeshLayer, deckTerrainMeshProps, type TerrainDemSource } from "@helpers/deckTerrainMesh";
 
 /**
  * Tile3DLayer's own `filterSubLayer` skips rendering a tile for the *picking*
@@ -363,6 +365,7 @@ export const useMapStore = defineStore("map", () => {
     const layerUiState = ref<Record<string, LayerUiState>>({});
     /** Which deck.gl Layer class renders each entry of `deckLayerProps`. */
     const deckLayerKinds = new Map<string, "tile3d" | "geojson" | "replay">();
+    const terrainExtension = new TerrainExtension();
     /**
    * Rebuilds every deck.gl Layer instance from `deckLayerProps` and pushes them
    * to the overlay. Called after any add/remove/prop change.
@@ -392,14 +395,72 @@ export const useMapStore = defineStore("map", () => {
         const entries = Array.from(deckLayerProps.entries())
             .filter(([identifier]) => !gated.has(identifier))
             .sort(([a], [b]) => position(a) - position(b));
-        const layers = entries.map(([identifier, props]) => {
+        // MapLibre does not drape deck.gl layers on its terrain, and a deck.gl
+        // terrain mesh only drapes layers of its own interleave group. So while
+        // terrain is on, every group of 2D layers gets an invisible mesh.
+        const terrain = terrainEnabled.value ? map.value?.getTerrain() ?? null : null;
+        const meshProps = terrain === null
+            ? undefined
+            : deckTerrainMeshProps(
+                map.value?.getSource(terrain.source) as TerrainDemSource | undefined,
+                terrain.exaggeration ?? 1
+            );
+        const meshGroups = new Set<string | undefined>();
+        const layers = entries.map(([identifier, entryProps]) => {
             const kind = deckLayerKinds.get(identifier);
-            if (kind === "geojson") return new ChunkedGeoJsonLayer(props);
-            if (kind === "replay") return new SimulationReplayLayer(props);
-            return new PickableTile3DLayer(props);
+            if (kind !== "geojson" && kind !== "replay") return new PickableTile3DLayer(entryProps);
+            let props = entryProps;
+            if (meshProps !== undefined) {
+                meshGroups.add(props.beforeId as string | undefined);
+                // deck.gl cannot add or remove the extension on a live layer (the
+                // layer stays hidden after terrain is switched off), so the draped
+                // layer is a new one under its own id. The id carries the group,
+                // because a pick records every draped layer on every mesh and a
+                // regrouped layer would then not be redrawn on its new mesh.
+                props = {
+                    ...props,
+                    id: `${identifier}${DECK_DRAPED_ID_SUFFIX}${(props.beforeId as string | undefined) ?? ""}`,
+                    extensions: [terrainExtension],
+                };
+            }
+            return kind === "geojson" ? new ChunkedGeoJsonLayer(props) : new SimulationReplayLayer(props);
         });
-        deckOverlay.value.setProps({ layers });
+        deckTerrainScale = meshProps === undefined ? 1 : currentDeckTerrainScale();
+        const meshes: Layer[] = Array.from(meshGroups, (beforeId) => new DeckTerrainMeshLayer({
+            ...meshProps,
+            id: `terrain-mesh:${beforeId ?? ""}`,
+            beforeId,
+            modelMatrix: [1, 0, 0, 0, 0, 1, 0, 0, 0, 0, deckTerrainScale, 0, 0, 0, 0, 1],
+        }));
+        deckOverlay.value.setProps({ layers: [...meshes, ...layers] });
     }
+    /** Height scale of the terrain meshes at the last sync, to re-sync only when it changes. */
+    let deckTerrainScale = 1;
+    function currentDeckTerrainScale(): number {
+        return deckTerrainHeightScale(map.value?.getZoom() ?? 0, map.value?.getCenter().lat ?? 0);
+    }
+    let deckTerrainListening = false;
+    watch(terrainEnabled, (enabled) => {
+        if (enabled && !deckTerrainListening) {
+            deckTerrainListening = true;
+            map.value?.on("move", () => {
+                if (terrainEnabled.value && currentDeckTerrainScale() !== deckTerrainScale) syncDeckOverlay();
+            });
+            // deck.gl reads MapLibre's camera only on "move", but the ground height
+            // under the camera also changes without one: while terrain tiles load
+            // and when terrain is switched off. Picking then misses, so the change
+            // is announced as a move, a frame before any pick.
+            let elevation = 0;
+            map.value?.on("render", () => {
+                const current = map.value?.transform.elevation ?? 0;
+                if (current === elevation) return;
+                elevation = current;
+                map.value?.fire("move");
+                map.value?.triggerRepaint();
+            });
+        }
+        syncDeckOverlay();
+    });
     /**
    * Lazily creates the interleaved deck.gl overlay and attaches it to the map.
    * Safe to call multiple times; only the first call has an effect.
@@ -678,6 +739,10 @@ export const useMapStore = defineStore("map", () => {
     function pickDeckObjects(point: { x: number, y: number }): PopupAttributeFeature[] {
         if (deckOverlay.value === undefined) return [];
         let picks: PickingInfo[];
+        // deck.gl reads MapLibre's camera only on "move", so its picking camera
+        // misses the ground height that changes while terrain tiles load and
+        // when terrain is switched off.
+        map.value?.fire("move");
         deckOverlay.value.setProps({ _pickable: true });
         try {
             picks = deckOverlay.value.pickMultipleObjects({
@@ -2238,8 +2303,11 @@ function hexToRgb(hex: string): [number, number, number] {
     return Number.isNaN(value) ? [56, 189, 248] : [(value >> 16) & 255, (value >> 8) & 255, value & 255];
 }
 
+/** Separates a 2D deck.gl layer's identifier from its interleave group while it is draped on terrain. */
+const DECK_DRAPED_ID_SUFFIX = "@terrain:";
+
 function buildDeckPopupFeature(pick: PickingInfo): PopupAttributeFeature {
-    const layerId = pick.layer!.id;
+    const layerId = pick.layer!.id.split(DECK_DRAPED_ID_SUFFIX)[0];
     if (pick.layer instanceof ChunkedGeoJsonLayer || pick.layer instanceof SimulationReplayLayer) {
         const properties = (pick.object as { properties?: Record<string, unknown> } | undefined)?.properties ?? {};
         return { source: layerId, id: pick.index, properties };
