@@ -157,6 +157,19 @@ const router = createRouter({
             }
         },
         {
+            path: "/xmc",
+            name: "xmc",
+            components: {
+                default: MapView,
+                xmc: async () => await import("../components/Xmc/XmcSidebar.vue")
+            },
+            meta: {
+                feature: "xmc",
+                sidebar: "xmc",
+                sidebarPosition: "left"
+            }
+        },
+        {
             path: "/:footerDocumentSlug",
             name: "footer-document",
             components: {

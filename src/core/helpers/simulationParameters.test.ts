@@ -86,3 +86,27 @@ describe("run form validation", () => {
         });
     });
 });
+
+describe("objects of named numbers", () => {
+    const schema = {
+        properties: {
+            agents: { type: "integer", default: 100 },
+            bike_counts: { type: "object", title: "Per type", default: { ebike: 15, conventional: 85 }, properties: { ebike: { type: "integer", title: "E-bike", minimum: 0 }, conventional: { type: "integer", minimum: 0 } } },
+        },
+    };
+    const fields = parameterFields(schema);
+
+    test("are a field with their names and default; the unset field is not sent, so the total of agents applies", () => {
+        const counts = fields.find((field) => field.name === "bike_counts");
+        expect(counts).toMatchObject({ kind: "number-map", default: { ebike: 15, conventional: 85 }, entries: [{ key: "ebike", title: "E-bike", minimum: 0 }, { key: "conventional", title: "Conventional" }] });
+        const values = initialParameterValues(fields, { agents: 100, bike_counts: { ebike: 15, conventional: 85 } });
+        expect(values.bike_counts).toBeNull();
+        expect(submittedParameters(values)).toEqual({ agents: 100 });
+        expect(submittedParameters({ ...values, bike_counts: { ebike: 1, conventional: 2 } }).bike_counts).toEqual({ ebike: 1, conventional: 2 });
+    });
+
+    test("must hold numbers that are not negative", () => {
+        expect(validateParameterValues(fields, { agents: 1, bike_counts: { ebike: 1 } })).toEqual({});
+        expect(validateParameterValues(fields, { agents: 1, bike_counts: { ebike: -1 } }).bike_counts).toEqual({ code: "number" });
+    });
+});

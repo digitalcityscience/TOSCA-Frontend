@@ -93,7 +93,8 @@
       "geostories": "GeoStories",
       "urbanStories": "Urban Stories",
       "layers": "Ebenen",
-      "geosimulations": "Simulationen"
+      "geosimulations": "Simulationen",
+      "xmc": "XmC"
     },
     "basemap": {
       "inHouseBright": "OSM Bright",
@@ -939,7 +940,12 @@
         "members": "Nur Mitglieder von {organization} können Läufe dieser Simulation starten.",
         "editors": "Nur Redakteur:innen von {organization} können Läufe dieser Simulation starten.",
         "notAllowed": "Sie können keine Läufe dieser Simulation starten."
-      }
+      },
+      "editsTitle": "Netzänderungen",
+      "editsHelp": "Startet das Modell zweimal mit Seed {seed} (oder Ihrem Seed): ohne und mit den obigen Änderungen, und zeigt dann die Veränderung.",
+      "editsCompare": "Ohne und mit Änderungen simulieren",
+      "baseline": "Basis",
+      "setPerType": "Anzahl je Typ festlegen"
     },
     "progress": {
       "queued": "Wartet auf den Simulationsserver…",
@@ -961,6 +967,18 @@
       "trips": "Wiedergabe",
       "table": "Tabelle",
       "image": "Bild"
+    },
+    "change": {
+      "title": "Veränderung gegenüber der Basis",
+      "baselineFailed": "Der Basislauf ist fehlgeschlagen, daher kann keine Veränderung gezeigt werden.",
+      "waiting": "Warten auf den Basislauf…",
+      "safety": "Sicherheit beim Radfahren",
+      "stored": "Gespeicherter Sicherheitswert des Gebiets: {score}",
+      "simulated": "Simulierter Radsicherheitswert: {baseline} vorher, {candidate} nachher",
+      "noChange": "Keine Änderung",
+      "noSafety": "Dieser Lauf meldet keinen Radsicherheitswert.",
+      "baselineLayers": "Kartenebenen der Basis",
+      "rerun": "Straßen ändern und erneut simulieren"
     }
   },
   "mapInput": {
@@ -1020,5 +1038,151 @@
       "areaOutsideStudy": "Der Bearbeitungsbereich muss im Untersuchungsgebiet liegen. Bitte neu zeichnen."
     },
     "outsideStudyArea": "Innerhalb des Untersuchungsgebiets klicken."
+  },
+  "xmc": {
+    "title": "XmC",
+    "useCase": "Anwendungsfall",
+    "backToOverview": "Zurück zur Übersicht",
+    "startUseCase": "Anwendungsfall starten",
+    "comingSoon": "Demnächst verfügbar",
+    "comingSoonDetail": "„{name}“ ist noch nicht verfügbar.",
+    "unavailable": "Die XmC-Werte sind gerade nicht verfügbar.",
+    "intro": "Klicken Sie auf statistische Gebiete in der Karte, um sie auszuwählen. Bis dahin gilt der Mittelwert aller Gebiete.",
+    "bands": "Wertebereiche",
+    "band": {
+      "low": "Niedrig (unter 40)",
+      "moderate": "Mittel (40 bis 64)",
+      "good": "Gut (ab 65)"
+    },
+    "bandCount": {
+      "low": "{count} niedrig",
+      "moderate": "{count} mittel",
+      "good": "{count} gut"
+    },
+    "hoverUnit": "{name}: XmC {score}",
+    "city": "Alle {count} statistischen Gebiete Hamburgs",
+    "selected": "Ausgewählte Gebiete: {count}",
+    "clear": "Auswahl aufheben",
+    "stadtteile": "Stadtteil: {names}",
+    "bezirke": "Bezirk: {names}",
+    "scorecard": "XmC-Übersicht",
+    "xmcScore": "XmC-Wert",
+    "checkedCount": "{count} von {total} Indizes berücksichtigt",
+    "colorBy": "Karte nach {name} einfärben",
+    "indices": "Indizes und KPIs",
+    "includeIndex": "{name} im XmC-Wert berücksichtigen",
+    "pickHint": "Klicken Sie auf einen Index oder KPI, um die Karte danach einzufärben. Ein erneuter Klick auf ein Gebiet hebt die Auswahl auf.",
+    "expand": "KPIs von {name} anzeigen",
+    "collapse": "KPIs von {name} ausblenden",
+    "noScore": "keine Daten",
+    "allGood": "Alle KPIs der Auswahl liegen im guten Bereich.",
+    "recommended": "Empfohlene Anwendungsfälle",
+    "triggeredBy": "Schwache KPIs, die ihn auslösen",
+    "steps": {
+      "label": "Schritte des Anwendungsfalls",
+      "diagnose": "Diagnose",
+      "choose": "Auswahl",
+      "setup": "Einrichten",
+      "baseline": "Basislauf",
+      "fix": "Beheben",
+      "compare": "Vergleich",
+      "index": "Index"
+    },
+    "back": "Zurück",
+    "pinned": "KPIs, die diesen Anwendungsfall auslösen",
+    "pinnedWeak": "Niedrig oder mittel",
+    "setupTitle": "Simulation einrichten",
+    "simulationUnavailable": "Die Simulation für diesen Anwendungsfall ist nicht verfügbar.",
+    "backToXmc": "Zurück zu XmC",
+    "run": {
+      "running": "Die Simulation läuft. Das dauert ein bis zwei Minuten.",
+      "failed": "Die Simulation ist fehlgeschlagen.",
+      "failedUnknown": "Der Runner nennt keinen Grund.",
+      "backToSetup": "Zurück zur Einrichtung"
+    },
+    "baseline": {
+      "avoided": "Von Radfahrenden gemiedene Straßen in km",
+      "noAvoided": "Keine Straße wird gemieden.",
+      "noRoute": "Radfahrende ohne Route",
+      "figures": "Kennzahlen",
+      "toFix": "Straßen verbessern",
+      "layers": "Kartenebenen"
+    },
+    "reason": {
+      "too_narrow": "Zu schmal für das Rad",
+      "surface": "Schlechte Oberfläche",
+      "mixed_traffic": "Mischverkehr",
+      "crossing": "Schwierige Querung",
+      "obstacle": "Hindernis",
+      "construction": "Baustelle"
+    },
+    "figure": {
+      "protected_share": "Auf geschützter Infrastruktur",
+      "smooth_share": "Auf glatter Oberfläche",
+      "reach_5min_share": "Radfahrende, die ein Ziel in 5 Min. erreichen",
+      "reach_15min_share": "Radfahrende, die ein Ziel in 15 Min. erreichen",
+      "avoided_km": "Gemiedene Straßen",
+      "mean_detour_factor": "Mittlerer Umweg (gewählt / kürzeste)",
+      "mean_ride_minutes": "Mittlere Fahrzeit",
+      "unreachable_trips": "Radfahrende ohne Route",
+      "cycling_safety_score": "Radverkehrs-Sicherheitswert",
+      "avoidedKmReason": "Gemieden: {reason}"
+    },
+    "fix": {
+      "hint": "Klicken Sie auf der Karte eine gemiedene Straße an oder wählen Sie unten eine aus. Legen Sie dann Oberfläche, Breite oder Radinfrastruktur fest.",
+      "list": "Gemiedene Straßen im Ausschnitt, die meisten verlorenen Fahrten zuerst",
+      "listEmpty": "Zoomen Sie auf die gemiedenen Straßen, um sie aufzulisten.",
+      "tripsLost": "{count} verlorene Fahrten",
+      "unnamed": "Straße ohne Namen",
+      "editing": "{name} ändern",
+      "add": "Zu den Änderungen hinzufügen",
+      "changes": "Vorgemerkte Änderungen",
+      "none": "Noch keine Änderungen.",
+      "remove": "Änderung an {name} entfernen",
+      "tooLarge": "Die geänderten Straßen umfassen {area} km². Ein Lauf darf höchstens {limit} km² ändern. Verbessern Sie Straßen näher beieinander.",
+      "rerun": "Mit Änderungen neu starten",
+      "failed": "Der erneute Lauf ist fehlgeschlagen.",
+      "attributesOnly": "Nur Oberfläche, Breite und Radinfrastruktur; die Straßen behalten ihre Form."
+    },
+    "compare": {
+      "title": "Vor und nach den Änderungen",
+      "metric": "Kennzahl",
+      "before": "Vorher",
+      "after": "Nachher",
+      "change": "Änderung",
+      "better": "Besser",
+      "worse": "Schlechter",
+      "same": "Unverändert",
+      "none": "Dieser Lauf hat keine Kennzahlen für vorher und nachher.",
+      "layers": "Kartenebenen",
+      "outline": "Geänderte Straßen umranden",
+      "toIndex": "Index anzeigen"
+    },
+    "index": {
+      "title": "Index vorher und nachher",
+      "kpis": "KPIs, die sich bewegt haben",
+      "noMove": "Keine KPI des Anwendungsfalls hat sich bewegt.",
+      "tryAnother": "Andere Verbesserung versuchen",
+      "copyLink": "Link zum Teilen kopieren",
+      "copied": "Link kopiert",
+      "copiedDetail": "Wer den Lauf lesen darf, kann ihn öffnen.",
+      "finish": "Abschließen",
+      "compare": "Vergleich anzeigen",
+      "unreadable": "Dieser Lauf kann nicht gelesen werden. Er ist vielleicht privat oder gelöscht, oder der Link ist falsch.",
+      "noChanges": "Dieser Lauf hat keine Straßenänderungen, daher gibt es kein Vorher und Nachher.",
+      "noUnits": "Der Link nennt keine ladbare statistische Einheit; die Werte sind der Mittelwert aller Einheiten.",
+      "sharedNote": "Simulierte KPIs stammen aus dem Lauf, alle anderen aus der XmC-Ebene im heutigen Stand; der Index kann daher von dem abweichen, was die Autorin oder der Autor sah.",
+      "readOnly": "Über einen Link geöffnet: nur lesen."
+    },
+    "solutions": {
+      "title": "Lösungen im Vergleich",
+      "solution": "Lösung {n}",
+      "places": "Ort: {ids} | Orte: {ids}",
+      "streets": "{count} Straße geändert | {count} Straßen geändert",
+      "shown": "Wird gezeigt",
+      "show": "Diese Lösung zeigen",
+      "remove": "{name} entfernen",
+      "notComparable": "Einige Lösungen für dieselben Orte wurden mit anderen Einstellungen berechnet; ihre Werte sind daher nicht direkt vergleichbar."
+    }
   }
 }

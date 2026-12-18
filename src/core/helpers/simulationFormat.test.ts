@@ -7,6 +7,7 @@ import {
     formatReplayClock,
     formatSimulatedTime,
     humanizeMetric,
+    kpiChanges,
     simulationKpiChangeRows,
     simulationKpiRows,
     unitForMetric,
@@ -73,5 +74,15 @@ describe("comparison KPI changes", () => {
         expect(rows[1]).toMatchObject({ delta: "−0.74", percent: "−4.36 %", direction: "down" });
         expect(rows[2]).toMatchObject({ baseline: "1,000", delta: "0", percent: "", direction: "none" });
         expect(rows[3]).toMatchObject({ delta: "+2", percent: "" });
+    });
+});
+
+describe("kpiChanges", () => {
+    test("computes delta and percent over the metrics both runs report", () => {
+        const changes = kpiChanges({ a: 50, b: 0, c: 1 }, { a: 60, b: 3, d: 9 });
+        expect(changes).toEqual([
+            { metric: "a", baseline: 50, candidate: 60, delta: 10, delta_percent: 20 },
+            { metric: "b", baseline: 0, candidate: 3, delta: 3, delta_percent: null },
+        ]);
     });
 });

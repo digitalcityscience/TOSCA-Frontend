@@ -93,7 +93,8 @@
       "geostories": "GeoStories",
       "urbanStories": "Urban Stories",
       "layers": "Layers",
-      "geosimulations": "Simulations"
+      "geosimulations": "Simulations",
+      "xmc": "XmC"
     },
     "basemap": {
       "inHouseBright": "OSM Bright",
@@ -939,7 +940,12 @@
         "members": "Only members of {organization} can start runs of this simulation.",
         "editors": "Only editors of {organization} can start runs of this simulation.",
         "notAllowed": "You can't start runs of this simulation."
-      }
+      },
+      "editsTitle": "Network changes",
+      "editsHelp": "Runs the model twice with seed {seed} (or your seed): without and with the changes above, then shows the change.",
+      "editsCompare": "Run without and with changes",
+      "baseline": "baseline",
+      "setPerType": "Set the number per type"
     },
     "progress": {
       "queued": "Waiting for the simulation server…",
@@ -961,6 +967,18 @@
       "trips": "Replay",
       "table": "Table",
       "image": "Image"
+    },
+    "change": {
+      "title": "Change against baseline",
+      "baselineFailed": "The baseline run failed, so no change can be shown.",
+      "waiting": "Waiting for the baseline run…",
+      "safety": "Cycling safety",
+      "stored": "Stored Safety score of the area: {score}",
+      "simulated": "Simulated cycling safety score: {baseline} before, {candidate} after",
+      "noChange": "No change",
+      "noSafety": "This run reports no cycling safety score.",
+      "baselineLayers": "Baseline map layers",
+      "rerun": "Change streets and rerun"
     }
   },
   "mapInput": {
@@ -1020,5 +1038,151 @@
       "areaOutsideStudy": "The edit area must lie inside the study area. Draw it again."
     },
     "outsideStudyArea": "Click inside the study area."
+  },
+  "xmc": {
+    "title": "XmC",
+    "useCase": "Use case",
+    "backToOverview": "Back to overview",
+    "startUseCase": "Start use case",
+    "comingSoon": "Coming soon",
+    "comingSoonDetail": "\"{name}\" is not available yet.",
+    "unavailable": "The XmC scores are unavailable right now.",
+    "intro": "Click statistical units on the map to select them. Until you do, the scores are the mean of all units.",
+    "bands": "Score bands",
+    "band": {
+      "low": "Low (below 40)",
+      "moderate": "Moderate (40 to 64)",
+      "good": "Good (65 and above)"
+    },
+    "bandCount": {
+      "low": "{count} low",
+      "moderate": "{count} moderate",
+      "good": "{count} good"
+    },
+    "hoverUnit": "{name}: XmC {score}",
+    "city": "All {count} statistical units of Hamburg",
+    "selected": "Selected units: {count}",
+    "clear": "Clear selection",
+    "stadtteile": "Stadtteil: {names}",
+    "bezirke": "Bezirk: {names}",
+    "scorecard": "XmC scorecard",
+    "xmcScore": "XmC score",
+    "checkedCount": "{count} of {total} indices counted",
+    "colorBy": "Colour map by {name}",
+    "indices": "Indices and KPIs",
+    "includeIndex": "Count {name} in the XmC score",
+    "pickHint": "Click an index or KPI name to colour the map by it. Click a unit again to deselect it.",
+    "expand": "Show the KPIs of {name}",
+    "collapse": "Hide the KPIs of {name}",
+    "noScore": "no data",
+    "allGood": "All KPIs of the selection are in the good band.",
+    "recommended": "Recommended use cases",
+    "triggeredBy": "Weak KPIs that trigger it",
+    "steps": {
+      "label": "Use case steps",
+      "diagnose": "Diagnose",
+      "choose": "Choose",
+      "setup": "Set up",
+      "baseline": "Baseline",
+      "fix": "Fix",
+      "compare": "Compare",
+      "index": "Index"
+    },
+    "back": "Back",
+    "pinned": "KPIs that trigger this use case",
+    "pinnedWeak": "Low or moderate",
+    "setupTitle": "Set up the simulation",
+    "simulationUnavailable": "The simulation of this use case is unavailable.",
+    "backToXmc": "Back to XmC",
+    "run": {
+      "running": "The simulation is running. This takes a minute or two.",
+      "failed": "The simulation failed.",
+      "failedUnknown": "The runner gave no reason.",
+      "backToSetup": "Back to Set up"
+    },
+    "baseline": {
+      "avoided": "Streets cyclists avoid, in km",
+      "noAvoided": "No street is avoided.",
+      "noRoute": "Cyclists with no route",
+      "figures": "Key figures",
+      "toFix": "Fix streets",
+      "layers": "Map layers"
+    },
+    "reason": {
+      "too_narrow": "Too narrow for the bike",
+      "surface": "Bad surface",
+      "mixed_traffic": "Mixed traffic",
+      "crossing": "Difficult crossing",
+      "obstacle": "Obstacle",
+      "construction": "Construction site"
+    },
+    "figure": {
+      "protected_share": "On protected infrastructure",
+      "smooth_share": "On smooth surface",
+      "reach_5min_share": "Cyclists reaching a target within 5 min",
+      "reach_15min_share": "Cyclists reaching a target within 15 min",
+      "avoided_km": "Avoided streets",
+      "mean_detour_factor": "Mean detour (chosen / shortest)",
+      "mean_ride_minutes": "Mean ride time",
+      "unreachable_trips": "Cyclists with no route",
+      "cycling_safety_score": "Cycling safety score",
+      "avoidedKmReason": "Avoided: {reason}"
+    },
+    "fix": {
+      "hint": "Click an avoided street on the map, or pick one below. Then set its surface, width or cycling infrastructure.",
+      "list": "Avoided streets in view, most trips lost first",
+      "listEmpty": "Zoom in on the avoided streets to list them.",
+      "tripsLost": "{count} trips lost",
+      "unnamed": "Unnamed street",
+      "editing": "Change {name}",
+      "add": "Add to changes",
+      "changes": "Pending changes",
+      "none": "No changes yet.",
+      "remove": "Remove the change to {name}",
+      "tooLarge": "The changed streets span {area} km². A run may change at most {limit} km². Fix streets closer together.",
+      "rerun": "Rerun with changes",
+      "failed": "The rerun failed.",
+      "attributesOnly": "Surface, width and cycling infrastructure only; streets keep their shape."
+    },
+    "compare": {
+      "title": "Before and after the changes",
+      "metric": "Key figure",
+      "before": "Before",
+      "after": "After",
+      "change": "Change",
+      "better": "Better",
+      "worse": "Worse",
+      "same": "Unchanged",
+      "none": "This run has no before and after figures.",
+      "layers": "Map layers",
+      "outline": "Outline the changed streets",
+      "toIndex": "Show the index"
+    },
+    "index": {
+      "title": "Index before and after",
+      "kpis": "KPIs that moved",
+      "noMove": "No KPI of the use case moved.",
+      "tryAnother": "Try another fix",
+      "copyLink": "Copy share link",
+      "copied": "Link copied",
+      "copiedDetail": "Anyone who may read the run can open it.",
+      "finish": "Finish",
+      "compare": "Show the comparison",
+      "unreadable": "This run cannot be read. It may be private, deleted or the link may be wrong.",
+      "noChanges": "This run has no street changes, so there is no before and after.",
+      "noUnits": "The link names no statistical unit that could be loaded; the scores are the mean of all units.",
+      "sharedNote": "Simulated KPIs come from the run, all others from the XmC layer as it is now, so the index can differ from what the author saw.",
+      "readOnly": "Opened from a share link: read only."
+    },
+    "solutions": {
+      "title": "Solutions side by side",
+      "solution": "Solution {n}",
+      "places": "Place: {ids} | Places: {ids}",
+      "streets": "{count} street changed | {count} streets changed",
+      "shown": "Shown now",
+      "show": "Show this solution",
+      "remove": "Remove {name}",
+      "notComparable": "Some solutions for the same places were run with different settings, so their figures are not directly comparable."
+    }
   }
 }

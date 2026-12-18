@@ -41,6 +41,23 @@
                     :model-value="values[field.name] === true"
                     @update:model-value="(value: boolean) => set(field.name, value)"
                 />
+                <div v-else-if="field.kind === 'number-map'" class="grid gap-2">
+                    <USwitch
+                        :model-value="isRecord(values[field.name])"
+                        :label="t('geosimulations.newRun.setPerType')"
+                        @update:model-value="(on: boolean) => set(field.name, on ? { ...field.default } : null)"
+                    />
+                    <div v-if="isRecord(values[field.name])" class="grid grid-cols-2 gap-2">
+                        <UFormField v-for="entry in field.entries" :key="entry.key" :label="entry.title" size="sm">
+                            <UInputNumber
+                                :model-value="(values[field.name] as Record<string, number>)[entry.key] ?? 0"
+                                class="w-full"
+                                :min="entry.minimum ?? 0"
+                                @update:model-value="(value: number | null | undefined) => set(field.name, { ...(values[field.name] as Record<string, number>), [entry.key]: value ?? 0 })"
+                            />
+                        </UFormField>
+                    </div>
+                </div>
                 <UInput
                     v-else-if="field.kind === 'date-time'"
                     :model-value="localDateTime(values[field.name])"
@@ -90,6 +107,7 @@
                         :max-area-km2="field.maxAreaKm2"
                         :min-zoom="field.minZoom"
                         :study-area="studyArea"
+                        :initial-area="initialArea"
                         @update:model-value="(value: ParameterValue) => set(field.name, value)"
                     />
                 </div>
@@ -126,13 +144,19 @@ const props = withDefaults(defineProps<{
     errors?: Record<string, string | undefined>;
     /** Reference layers on the map by id, for `feature-select` / `feature-edits`. */
     layers?: Record<string, MapReferenceLayer>;
-}>(), { errors: () => ({}), layers: () => ({}) });
+    /** Start edit area of a `feature-edits` input. */
+    initialArea?: [number, number, number, number];
+}>(), { errors: () => ({}), layers: () => ({}), initialArea: undefined });
 const emit = defineEmits<{ update: [name: string, value: ParameterValue] }>();
 const { t, locale } = useI18n();
 
 const sections = computed(() => fieldGroups(props.fields));
 /** Edit areas and selectable features must lie inside the form's study area, when it has one. */
 const studyArea = computed(() => studyAreaOf(props.fields, props.values));
+
+function isRecord(value: unknown): boolean {
+    return typeof value === "object" && value !== null && !Array.isArray(value);
+}
 
 function set(name: string, value: ParameterValue): void {
     emit("update", name, value);

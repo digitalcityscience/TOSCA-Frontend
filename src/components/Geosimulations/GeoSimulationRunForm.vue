@@ -18,13 +18,14 @@
         />
 
         <form v-else-if="model" class="grid gap-4" novalidate @submit.prevent="submit('run')">
+            <UButton v-if="fromXmc && !embedded" class="w-fit" size="sm" color="neutral" variant="outline" icon="i-lucide-arrow-left" :label="t('xmc.backToXmc')" :to="{ name: 'xmc' }" />
             <div class="grid gap-1">
                 <p class="text-xs font-medium uppercase tracking-wide text-muted">{{ model.title }}</p>
                 <h2 class="text-xl font-semibold leading-tight text-highlighted">{{ t("geosimulations.newRun.title") }}</h2>
                 <p class="text-sm text-toned">{{ t("geosimulations.newRun.intro") }}</p>
             </div>
 
-            <SchemaFormFields :fields="fields" :values="values" :errors="fieldErrors" :layers="referenceLayers" @update="setValue" />
+            <SchemaFormFields :fields="fields" :values="values" :errors="fieldErrors" :layers="referenceLayers" :initial-area="xmc.bounds" @update="setValue" />
 
             <details class="advanced">
                 <summary class="cursor-pointer text-sm font-semibold text-highlighted">{{ t("geosimulations.newRun.advanced") }}</summary>
@@ -63,7 +64,7 @@
                 <UButton color="neutral" variant="ghost" :label="t('geosimulations.newRun.reset')" @click="reset" />
             </div>
 
-            <section v-if="canCompareConstruction" class="construction-compare">
+            <section v-if="canCompareConstruction && !embedded" class="construction-compare">
                 <div class="grid gap-0.5">
                     <h3 class="text-sm font-semibold text-highlighted">{{ t("geosimulations.newRun.constructionTitle") }}</h3>
                     <p class="text-xs text-muted">{{ t("geosimulations.newRun.constructionHelp") }}</p>
@@ -79,6 +80,22 @@
                     @click="submit('construction')"
                 />
             </section>
+            <section v-if="editsField" class="construction-compare">
+                <div class="grid gap-0.5">
+                    <h3 class="text-sm font-semibold text-highlighted">{{ t("geosimulations.newRun.editsTitle") }}</h3>
+                    <p class="text-xs text-muted">{{ t("geosimulations.newRun.editsHelp", { seed: COMPARE_SEED }) }}</p>
+                </div>
+                <UButton
+                    class="w-fit"
+                    icon="i-lucide-git-compare"
+                    color="neutral"
+                    variant="outline"
+                    :loading="submitting === 'edits'"
+                    :disabled="submitting !== undefined || !hasEdits"
+                    :label="t('geosimulations.newRun.editsCompare')"
+                    @click="submit('edits')"
+                />
+            </section>
             <p class="text-xs text-muted">{{ t("geosimulations.newRun.anonymousNote") }}</p>
         </form>
     </div>
@@ -87,7 +104,7 @@
 <script setup lang="ts">
 import { computed, onBeforeUnmount, reactive, ref, watch } from "vue";
 import { useI18n } from "vue-i18n";
-import { useRouter } from "vue-router";
+import { useRoute, useRouter } from "vue-router";
 import {
     type SimulationModelDetail,
     StartRunError,
@@ -109,6 +126,8 @@ import { formatNumber } from "@helpers/simulationFormat";
 import SchemaFormFields from "@components/Base/SchemaFormFields.vue";
 import type { MapReferenceLayer } from "@components/Map/Input/useMapInputTool";
 import { useMapStore } from "@store/map";
+import { useXmcStore } from "@store/xmc";
+import { changeSetSize } from "@helpers/featureEdits";
 import {
     addReferenceLayer,
     buildSimulationSource,
@@ -122,11 +141,16 @@ import {
 } from "@helpers/geosimulationLayers";
 import { reportDeveloperError } from "@helpers/userFacingError";
 
-const props = defineProps<{ modelId: string }>();
+/** `embedded`: shown inside the XmC stepper; its runs open with `?from=xmc` so their page leads back to it. */
+const props = defineProps<{ modelId: string; embedded?: boolean }>();
 const { t, locale } = useI18n();
 const router = useRouter();
+const route = useRoute();
 const geosimulation = useGeosimulationStore();
 const mapStore = useMapStore();
+const xmc = useXmcStore();
+/** Baseline and changed run share this seed unless the user sets one, so only the changes differ. */
+const COMPARE_SEED = 42;
 
 const model = ref<SimulationModelDetail>();
 const auth = useAuth();
@@ -136,7 +160,7 @@ const runDenied = computed(() => {
 });
 const loading = ref(false);
 const loadFailed = ref(false);
-const submitting = ref<"run" | "construction">();
+const submitting = ref<"run" | "construction" | "edits">();
 const submitError = ref("");
 const otherErrors = ref<string[]>([]);
 const serverErrors = ref<Record<string, string>>({});
@@ -145,11 +169,26 @@ const values = reactive<Record<string, ParameterValue>>({});
 const title = ref("");
 const seed = ref<number | null>(null);
 
-const fields = computed(() => parameterFields(model.value?.parameter_schema));
+/** Inside XmC the changes come from the Fix step, so the network edit input and the with/without runs are left out. */
+const fields = computed(() => parameterFields(model.value?.parameter_schema).filter((field) => !(props.embedded && field.kind === "feature-edits")));
+const fromXmc = computed(() => props.embedded || route.query.from === "xmc");
+const origin = computed(() => fromXmc.value ? { from: "xmc" } : {});
+/** The XmC selection as `study_area`, when the model takes one; models without the property never see it. */
+const xmcStudyArea = computed(() => {
+    const properties = model.value?.parameter_schema?.properties as Record<string, unknown> | undefined;
+    return fromXmc.value && properties !== undefined && "study_area" in properties ? xmc.studyArea : undefined;
+});
 /** The model has a boolean `construction` parameter: offer the with/without comparison. */
 const canCompareConstruction = computed(() =>
     fields.value.some((field) => field.name === "construction" && field.kind === "boolean")
 );
+
+/** The `feature-edits` input (the model's editable network), for the with/without-changes rerun. */
+const editsField = computed(() => fields.value.find((field) => field.kind === "feature-edits"));
+const hasEdits = computed(() => {
+    const value = editsField.value === undefined ? null : values[editsField.value.name];
+    return typeof value === "object" && value !== null && !Array.isArray(value) && changeSetSize(value as never) > 0;
+});
 
 function setValue(name: string, value: ParameterValue): void {
     values[name] = value;
@@ -161,6 +200,7 @@ function setValue(name: string, value: ParameterValue): void {
 function reset(): void {
     Object.keys(values).forEach((name) => delete values[name]);
     Object.assign(values, initialParameterValues(fields.value, model.value?.default_parameters));
+    if (xmcStudyArea.value !== undefined && fields.value.some((field) => field.name === "study_area")) values.study_area = xmcStudyArea.value as unknown as ParameterValue;
     title.value = "";
     seed.value = null;
     problems.value = {};
@@ -248,7 +288,7 @@ async function hideReferenceLayers(): Promise<void> {
 }
 
 /** Start one run, or (``construction``) the same run without and with construction sites. */
-async function submit(mode: "run" | "construction"): Promise<void> {
+async function submit(mode: "run" | "construction" | "edits"): Promise<void> {
     if (model.value === undefined) return;
     serverErrors.value = {};
     submitError.value = "";
@@ -256,9 +296,19 @@ async function submit(mode: "run" | "construction"): Promise<void> {
     problems.value = validateParameterValues(fields.value, values, referenceLayers.value);
     if (Object.keys(problems.value).length > 0) return;
     submitting.value = mode;
-    const parameters = submittedParameters(values);
+    const parameters: Record<string, ParameterValue> = { ...(xmcStudyArea.value === undefined ? {} : { study_area: xmcStudyArea.value as unknown as ParameterValue }), ...submittedParameters(values) };
     const customTitle = title.value.trim();
     try {
+        if (mode === "edits" && editsField.value !== undefined) {
+            // No comparison endpoint for this model: two runs, same seed, the second with the changes.
+            const { [editsField.value.name]: _edits, ...unchanged } = parameters;
+            const runSeed = seed.value ?? COMPARE_SEED;
+            const baseline = await geosimulation.startRun(model.value.id, { parameters: unchanged, seed: runSeed, ...(customTitle !== "" ? { title: `${customTitle} (${t("geosimulations.newRun.baseline")})` } : {}) });
+            const candidate = await geosimulation.startRun(model.value.id, { parameters, seed: runSeed, ...(customTitle !== "" ? { title: customTitle } : {}) });
+            [baseline, candidate].forEach((run) => rememberRun({ id: run.id, modelId: model.value!.id, title: run.title, startedAt: run.created_at, kind: "run" }));
+            await router.push({ name: "geosimulation-run", params: { runId: candidate.id }, query: { baseline: baseline.id, ...origin.value } });
+            return;
+        }
         if (mode === "construction") {
             const comparison = await geosimulation.startComparison(model.value.id, {
                 baseline: { parameters: { ...parameters, construction: false } },
@@ -278,20 +328,26 @@ async function submit(mode: "run" | "construction"): Promise<void> {
             await router.push({
                 name: "geosimulation-comparison",
                 params: { comparisonId: comparison.id },
-                query: comparison.reused ? { reused: "1" } : {},
+                query: { ...(comparison.reused ? { reused: "1" } : {}), ...origin.value },
             });
             return;
         }
+        // Inside XmC the second run must use the first run's seed, so one is always set.
+        const runSeed = props.embedded ? seed.value ?? COMPARE_SEED : seed.value;
         const run = await geosimulation.startRun(model.value.id, {
             parameters,
-            seed: seed.value,
+            seed: runSeed,
             ...(customTitle !== "" ? { title: customTitle } : {}),
         });
         rememberRun({ id: run.id, modelId: model.value.id, title: run.title, startedAt: run.created_at, kind: "run" });
+        if (props.embedded) {
+            xmc.beginBaseline(run.id, { modelId: model.value.id, parameters, seed: runSeed });
+            return;
+        }
         await router.push({
             name: "geosimulation-run",
             params: { runId: run.id },
-            query: run.reused ? { reused: "1" } : {},
+            query: { ...(run.reused ? { reused: "1" } : {}), ...origin.value },
         });
     } catch (error) {
         if (!(error instanceof StartRunError)) throw error;
@@ -318,6 +374,12 @@ watch(() => props.modelId, async (modelId) => {
         await hideReferenceLayers();
         model.value = await geosimulation.loadModel(modelId);
         reset();
+        // Back from a run to Set up shows what was submitted.
+        if (props.embedded && xmc.setup?.modelId === modelId) {
+            const names = new Set(fields.value.map((field) => field.name));
+            Object.entries(xmc.setup.parameters).filter(([name]) => names.has(name)).forEach(([name, value]) => { values[name] = value as ParameterValue; });
+            seed.value = xmc.setup.seed;
+        }
         void showReferenceLayers(model.value);
     } catch {
         loadFailed.value = true;

@@ -5,6 +5,7 @@
         <UAlert v-else-if="failed" color="error" variant="subtle" icon="i-lucide-circle-alert" :title="t('geosimulations.comparison.unavailable')" />
 
         <template v-else-if="comparison">
+            <UButton v-if="route.query.from === 'xmc'" class="w-fit" size="sm" color="neutral" variant="outline" icon="i-lucide-arrow-left" :label="t('xmc.backToXmc')" :to="{ name: 'xmc' }" />
             <div class="grid gap-1">
                 <p class="text-xs font-medium uppercase tracking-wide text-muted">{{ comparison.model.title }}</p>
                 <h2 class="text-xl font-semibold leading-tight text-highlighted">{{ comparison.title }}</h2>

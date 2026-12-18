@@ -1,0 +1,1191 @@
+{
+  "bands": [
+    {
+      "id": "low",
+      "below": 40
+    },
+    {
+      "id": "moderate",
+      "below": 65
+    },
+    {
+      "id": "good",
+      "below": 101
+    }
+  ],
+  "indices": [
+    {
+      "id": "proximity",
+      "title": "Proximity",
+      "description": "Measurement of the quality of reaching essential urban functions and services, green/blue/public spaces, emergency services, and mobility services within a certain time threshold at the district level, in relation to the households.",
+      "kpis": [
+        {
+          "id": "pois_5min",
+          "title": "POIs of 5min category within the proximity coverage from households",
+          "weight": 0.1,
+          "parameter": {
+            "id": "PN1",
+            "title": "Proximity coverage of Essential services"
+          },
+          "modes": [
+            "bike",
+            "ped"
+          ],
+          "question": "Can people reach POIs within the 5min time thresholds? With which modes of transportation is this threshold achievable?",
+          "metric": "Percentage of accessible POI types of 5min category within the selected area covered by the merged 5min isochrones from each household POI (%); cross-cut with the HQSL dimensions (education, living, healthcare, entertainment, working, commerce&services) and modes of transport (walking, cycling, and public transportation) (k).",
+          "target": "If 90% of POIs types are accessible within their required time category, its best, 75% good, 60% okay, below 60% bad - first layer. If reachable by walking, best; by cycling good; by PT acceptable; by car, bad)"
+        },
+        {
+          "id": "pois_15min",
+          "title": "POIs of 15min category within the proximity coverage from households",
+          "weight": 0.1,
+          "parameter": {
+            "id": "PN1",
+            "title": "Proximity coverage of Essential services"
+          },
+          "modes": [
+            "bike",
+            "ped",
+            "pt"
+          ],
+          "question": "Can people reach POIs within the 15min time thresholds? With which modes of transportation is this threshold achievable?",
+          "metric": "Percentage of accessible POIs of 15min category within the selected area covered by the merged 15min isochrones from each household POI (%); cross-cut with the HQSL dimensions (education, living, healthcare, entertainment, working, commerce&services) and modes of transport (walking, cycling, and public transportation) (k).",
+          "target": "If 90% of POIs are accessible within their required time category, its best, 75% good, 60% okay, below 60% bad - first layer. If reachable by walking, best; by cycling good; by PT acceptable; by car, bad)"
+        },
+        {
+          "id": "pois_30min",
+          "title": "POIs of 30min category within the proximity coverage from households",
+          "weight": 0.1,
+          "parameter": {
+            "id": "PN1",
+            "title": "Proximity coverage of Essential services"
+          },
+          "modes": [
+            "bike",
+            "ped",
+            "pt"
+          ],
+          "question": "Can people reach POIs within the 30min time thresholds? With which modes of transportation is this threshold achievable?",
+          "metric": "Percentage of accessible POIs of 30min category within the selected area covered by the merged 30min isochrones from each household POI (%); cross-cut with the HQSL dimensions (education, living, healthcare, entertainment, working, commerce&services) and modes of transport (walking, cycling, and public transportation) (k).",
+          "target": "If 90% of POIs are accessible within their required time category, its best, 75% good, 60% okay, below 60% bad - first layer. If reachable by walking, best; by cycling good; by PT acceptable; by car, bad)"
+        },
+        {
+          "id": "pt_pois_5min",
+          "title": "PT POIs of 5min category within the proximity coverage from households",
+          "weight": 0.1,
+          "parameter": {
+            "id": "PN2",
+            "title": "Proximity to Transportation modes"
+          },
+          "modes": [
+            "bike",
+            "ped"
+          ],
+          "question": "Can people reach PT POIs within the 5min time thresholds from their houses? With which modes of transportation is this threshold achievable?",
+          "metric": "Percentage of accessible PT POIs of 5min category within the selected area covered by the merged 5min isochrones from each household POI (%); cross-cut with the modes of transport (walking/cyclying) (k).",
+          "target": "If 90% POIs are accessible within their required time category, its best, 75% good, 60% okay, below 60% bad - first layer. If reachable by walking, best; by cycling worse;"
+        },
+        {
+          "id": "pt_pois_15min",
+          "title": "PT POIs of 15min category within the proximity coverage from households",
+          "weight": 0.1,
+          "parameter": {
+            "id": "PN2",
+            "title": "Proximity to Transportation modes"
+          },
+          "modes": [
+            "bike",
+            "ped"
+          ],
+          "question": "Can people reach PT POIs within the 15min time thresholds from their houses? With which modes of transportation is this threshold achievable?",
+          "metric": "Percentage of accessible PT POIs of 15min category within the selected area covered by the merged 15min isochrones from each household POI (%); cross-cut with the modes of transport (walking/cyclying) (k).",
+          "target": "If 90% of POIs are accessible within their required time category, its best, 75% good, 60% okay, below 60% bad - first layer. If reachable by walking, best; by cycling worse;"
+        },
+        {
+          "id": "pt_pois_30min",
+          "title": "PT POIs of 30min category within the proximity coverage from households",
+          "weight": 0.1,
+          "parameter": {
+            "id": "PN2",
+            "title": "Proximity to Transportation modes"
+          },
+          "modes": [
+            "bike",
+            "ped"
+          ],
+          "question": "Can people reach PT POIs within the 30min time thresholds from their houses? With which modes of transportation is this threshold achievable?",
+          "metric": "Percentage of accessible PT POIs of 30min category within the selected area covered by the merged 30min isochrones from each household POI (%); cross-cut with the modes of transport (walking/cyclying) (k).",
+          "target": "If 90% POIs are accessible within their required time category, its best, 75% good, 60% okay, below 60% bad - first layer. If reachable by walking, best; by cycling worse;"
+        },
+        {
+          "id": "pt_pois_5min_from_services",
+          "title": "PT POIs of 5min category within the proximity coverage from Essential Services",
+          "weight": 0.1,
+          "parameter": {
+            "id": "PN2",
+            "title": "Proximity to Transportation modes"
+          },
+          "modes": [
+            "bike",
+            "ped"
+          ],
+          "question": "Can people reach PT POIs within the 5min time thresholds from Essential Services? With which modes of transportation is this threshold achievable?",
+          "metric": "Percentage of accessible PT POIs of 5min category within the selected area covered by the merged 5min isochrones from each essential service POI (%); cross-cut with the modes of transport (walking/cyclying) (k).",
+          "target": "If 90% POIs are accessible within their required time category, its best, 75% good, 60% okay, below 60% bad - first layer. If reachable by walking, best; by cycling worse;"
+        },
+        {
+          "id": "pt_pois_15min_from_services",
+          "title": "PT POIs of 15min category within the proximity coverage from Essential Services",
+          "weight": 0.1,
+          "parameter": {
+            "id": "PN2",
+            "title": "Proximity to Transportation modes"
+          },
+          "modes": [
+            "bike",
+            "ped"
+          ],
+          "question": "Can people reach PT POIs within the 15min time thresholds from Essential Services? With which modes of transportation is this threshold achievable?",
+          "metric": "Percentage of accessible PT POIs of 15min category within the selected area covered by the merged 15min isochrones from each essential service POI (%); cross-cut with the modes of transport (walking/cyclying) (k).",
+          "target": "If 90% POIs are accessible within their required time category, its best, 75% good, 60% okay, below 60% bad - first layer. If reachable by walking, best; by cycling worse;"
+        },
+        {
+          "id": "pt_pois_30min_from_services",
+          "title": "PT POIs of 30min category within the proximity coverage from Essential Services",
+          "weight": 0.1,
+          "parameter": {
+            "id": "PN2",
+            "title": "Proximity to Transportation modes"
+          },
+          "modes": [
+            "bike",
+            "ped"
+          ],
+          "question": "Can people reach PT POIs within the 30min time thresholds from Essential Services? With which modes of transportation is this threshold achievable?",
+          "metric": "Percentage of accessible PT POIs of 30min category within the selected area covered by the merged 30min isochrones from each essential service POI (%); cross-cut with the modes of transport (walking/cyclying) (k).",
+          "target": "If 90% POIs are accessible within their required time category, its best, 75% good, 60% okay, below 60% bad - first layer. If reachable by walking, best; by cycling worse;"
+        },
+        {
+          "id": "proximity_to_micromobility_stations",
+          "title": "Proximity to micromobility stations",
+          "weight": 0.1,
+          "parameter": {
+            "id": "PN2",
+            "title": "Proximity to Transportation modes"
+          },
+          "modes": [
+            "ped"
+          ],
+          "question": "Can people reach microbolity statios within the 5min threshold by walkng from their houses?",
+          "metric": "Percentage of households within the selected area with a micromobility station within 5 minutes reach (walking) (%)",
+          "target": "If 90% of the households can access the stations within 5 minutes, it’s best, 75% good, 60% okay, below 60% bad"
+        }
+      ]
+    },
+    {
+      "id": "safety",
+      "title": "Safety",
+      "description": "Measurement of safety and identification of safe routes for active mobility against risk exposure generated by spatial, mobility, and planning characteristics, from the district level to the route level.",
+      "kpis": [
+        {
+          "id": "flooding",
+          "title": "Flooding",
+          "weight": 0.058823529411764705,
+          "parameter": {
+            "id": "SN11",
+            "title": "Weather conditions"
+          },
+          "modes": [
+            "bike",
+            "ped"
+          ],
+          "question": "Which corridors are vulnerable to temporary flooding that disrupts safe mobility?",
+          "metric": "Flooded road segments (%)",
+          "target": "0% flooded = safe;"
+        },
+        {
+          "id": "classification",
+          "title": "Classification",
+          "weight": 0.058823529411764705,
+          "parameter": {
+            "id": "SN2",
+            "title": "Bike infrastructure"
+          },
+          "modes": [
+            "bike"
+          ],
+          "question": "Which streets lack protected cycling infrastructure?",
+          "metric": "Bike infrastructure class (I-V)",
+          "target": "Class I: highest; Class IV: high; Class II: medium; Class III: low; Class V(innexistent): low;"
+        },
+        {
+          "id": "lane_width",
+          "title": "Lane width",
+          "weight": 0.058823529411764705,
+          "parameter": {
+            "id": "SN2",
+            "title": "Bike infrastructure"
+          },
+          "modes": [
+            "bike"
+          ],
+          "question": "Which bike lanes are too narrow for safe cycling?",
+          "metric": "Lane width (m)",
+          "target": "It dependends on classification and directionality *See tab 'granulated targets'"
+        },
+        {
+          "id": "directionality",
+          "title": "Directionality",
+          "weight": 0.058823529411764705,
+          "parameter": {
+            "id": "SN3",
+            "title": "Riding direction"
+          },
+          "modes": [
+            "bike"
+          ],
+          "question": "Are there many two-way biking infrastructure in the region?",
+          "metric": "Number of directions (count)",
+          "target": "One way= safest; two-way=least safe"
+        },
+        {
+          "id": "dark_gap",
+          "title": "Dark-gap",
+          "weight": 0.058823529411764705,
+          "parameter": {
+            "id": "SN4",
+            "title": "Lighting"
+          },
+          "modes": [
+            "bike",
+            "ped"
+          ],
+          "question": "Which routes have unsafe dark sections at night?",
+          "metric": "Dark-gap length (m): Sparsity - effective reach (derived from the Lighting level)",
+          "target": "<10m"
+        },
+        {
+          "id": "motor_traffic_speed_limit",
+          "title": "Motor traffic speed limit",
+          "weight": 0.058823529411764705,
+          "parameter": {
+            "id": "SN7",
+            "title": "Speed"
+          },
+          "modes": [
+            "bike",
+            "ped"
+          ],
+          "question": "Which streets enforce speed restrictions for cars and to what level?",
+          "metric": "Adjacent speed limit (km/h)",
+          "target": "Highest: No cars allowed; High:<=30km/h;\n(if more granulated: *annex 1)"
+        },
+        {
+          "id": "pavement_material",
+          "title": "Pavement material",
+          "weight": 0.058823529411764705,
+          "parameter": {
+            "id": "SN1",
+            "title": "Surface Condition"
+          },
+          "modes": [
+            "bike",
+            "ped"
+          ],
+          "question": "Which pavement materials are associated with safer walking and biking conditions?",
+          "metric": "Surface type (n)",
+          "target": "Good: Asphalt, concrete, cobblestones, gravel (good if recreational), earth (medium if recreational), …*check the tags for the target"
+        },
+        {
+          "id": "pavement_friction",
+          "title": "Pavement friction",
+          "weight": 0.058823529411764705,
+          "parameter": {
+            "id": "SN1",
+            "title": "Surface Condition"
+          },
+          "modes": [
+            "bike",
+            "ped"
+          ],
+          "question": "Which road segments have insufficient skid resistance, particularly under wet conditions?",
+          "metric": "Friction coefficient (COF) in relation to the slope (°) or (%) *depending on the data *does wet condition change that?",
+          "target": "Flat surface: >0,6\nAbove 5% inclination: >0,8"
+        },
+        {
+          "id": "pedestrian_wind_safety",
+          "title": "Pedestrian wind safety",
+          "weight": 0.058823529411764705,
+          "parameter": {
+            "id": "SN11",
+            "title": "Weather conditions"
+          },
+          "modes": [
+            "ped"
+          ],
+          "question": "Which routes are exposed to high wind speeds that reduce pedestrian safety?",
+          "metric": "Percentage of annual hours when the local hourly mean wind speed at pedestrian height *data available? exceeds 15 m/s (54 km/h)",
+          "target": "Hourly mean wind speed at pedestrian height exceeds 15 m/s for less than 0.05% of annual hours (approx. 4.4h) = unnaffected."
+        },
+        {
+          "id": "cycling_wind_gust_exposure",
+          "title": "Cycling wind gust exposure",
+          "weight": 0.058823529411764705,
+          "parameter": {
+            "id": "SN11",
+            "title": "Weather conditions"
+          },
+          "modes": [
+            "bike"
+          ],
+          "question": "Which routes are exposed to often high wind gusts that reduce bicycle stability?",
+          "metric": "Percentage of valid days per season with at least one gust (or daily peak gust *depending on the data) whose crosswind component exceeds 40 km/h on that segment. Consider wind direction and segment bearing (gust speed × |sin(gust direction − segment bearing)|) (% or day count)",
+          "target": "≥1 day per season = danger exposure already. Safety target=0%, fewer/more exposure days per season when comparing segments over the same observed days define level of exposure."
+        },
+        {
+          "id": "bike_count",
+          "title": "Bike count",
+          "weight": 0.058823529411764705,
+          "parameter": {
+            "id": "SN5",
+            "title": "Bike count"
+          },
+          "modes": [
+            "bike"
+          ],
+          "question": "Which cycling corridors experience the highest cyclist volumes, and do they require additional safety interventions?",
+          "metric": "Bike count in area by time (n): number of bikes captured by infra-red sensors in hexagon grid",
+          "target": "*get target"
+        },
+        {
+          "id": "protected_crossings",
+          "title": "Protected crossings",
+          "weight": 0.058823529411764705,
+          "parameter": {
+            "id": "SN6",
+            "title": "Junctions"
+          },
+          "modes": [
+            "bike",
+            "ped"
+          ],
+          "question": "Which pedestrian and bicycle crossings lack protection from motor vehicle traffic?",
+          "metric": "Share of total crossings in the selected area marked as protected (%)",
+          "target": "100%=safest; 80%=good;"
+        },
+        {
+          "id": "slope",
+          "title": "Slope",
+          "weight": 0.058823529411764705,
+          "parameter": {
+            "id": "SN1",
+            "title": "Surface Condition"
+          },
+          "modes": [
+            "bike",
+            "ped"
+          ],
+          "question": "Where is the bike infrastructure slope affecting the safety of bikers?",
+          "metric": "Slope degree (°)",
+          "target": "*get target *depending on direction (downhill or uphill = safety or comfort, respectively)."
+        },
+        {
+          "id": "average_bike_speed",
+          "title": "Average bike speed",
+          "weight": 0.058823529411764705,
+          "parameter": {
+            "id": "SN7",
+            "title": "Speed"
+          },
+          "modes": [
+            "bike",
+            "ped"
+          ],
+          "question": "Which routes enable faster vs. slower cycling?",
+          "metric": "Average bike speed (km/h) / Adjacent *when for Pedestrians",
+          "target": "Walking speed; lower than 20km/h (very high); Mixed-traffic: less than 30km/h (high); Dedicated: 40-50 km/h (medium)"
+        },
+        {
+          "id": "snow_icy_surfaces",
+          "title": "Snow/icy surfaces",
+          "weight": 0.058823529411764705,
+          "parameter": {
+            "id": "SN11",
+            "title": "Weather conditions"
+          },
+          "modes": [
+            "bike",
+            "ped"
+          ],
+          "question": "Which routes are most affected by snow and ice conditions that reduce surface safety?",
+          "metric": "Snowfall or Ice warning (yes/no); black ice (yes/no);",
+          "target": "No snow/no ice=safe; snow=unsafe; black ice=least safe"
+        },
+        {
+          "id": "street_activity",
+          "title": "Street activity",
+          "weight": 0.058823529411764705,
+          "parameter": {
+            "id": "SN8",
+            "title": "Visibility"
+          },
+          "modes": [
+            "bike",
+            "ped"
+          ],
+          "question": "Which routes have sufficient street activity to provide natural surveillance and increase perceived safety?",
+          "metric": "Hourly volume of throughput and stationary active travelers (people/hour)",
+          "target": ">10 people/hour = busy"
+        },
+        {
+          "id": "night_activity",
+          "title": "Night activity",
+          "weight": 0.058823529411764705,
+          "parameter": {
+            "id": "SN8",
+            "title": "Visibility"
+          },
+          "modes": [
+            "bike",
+            "ped"
+          ],
+          "question": "Which routes lack active frontages and nighttime activity that contribute to perceived safety?",
+          "metric": "Illuminated facade; percentage of the route with windows/doors facing street (%)",
+          "target": ">60%"
+        }
+      ]
+    },
+    {
+      "id": "comfort",
+      "title": "Comfort",
+      "description": "Measurement of the quality of the travel experience for active mobility commuters and users of public transport stops, investigating the relationship between outdoor conditions and human comfort. It encompasses infrastructure capacity and quality, thermal comfort, sensory and acoustic quality, and urban green infrastructure (UGI) from the district level to the route level.",
+      "kpis": [
+        {
+          "id": "pedestrian_path_usable_width",
+          "title": "Pedestrian path usable width",
+          "weight": 0.058823529411764705,
+          "parameter": {
+            "id": "CN1",
+            "title": "Active mobility Infrastructure"
+          },
+          "modes": [
+            "ped"
+          ],
+          "question": "Which pedestrian routes lack sufficient usable width for safe passage?",
+          "metric": "Width available for pedestrian movement (m)",
+          "target": ""
+        },
+        {
+          "id": "slope",
+          "title": "Slope",
+          "weight": 0.058823529411764705,
+          "parameter": {
+            "id": "CN1",
+            "title": "Active mobility Infrastructure"
+          },
+          "modes": [
+            "bike",
+            "ped"
+          ],
+          "question": "",
+          "metric": "",
+          "target": ""
+        },
+        {
+          "id": "green_canopy_coverage",
+          "title": "Green canopy coverage",
+          "weight": 0.058823529411764705,
+          "parameter": {
+            "id": "CN2",
+            "title": "Greenery"
+          },
+          "modes": [
+            "ped",
+            "bike"
+          ],
+          "question": "Which routes lack shade coverage from trees or vegetation?",
+          "metric": "Surface shadow/Proportion of streetscape visual area covered by general vegetation (Pixel ratio / percentage)",
+          "target": ""
+        },
+        {
+          "id": "public_green_space",
+          "title": "Public green space",
+          "weight": 0.058823529411764705,
+          "parameter": {
+            "id": "CN2",
+            "title": "Greenery"
+          },
+          "modes": [],
+          "question": "Is the route within a public green space?",
+          "metric": "",
+          "target": ""
+        },
+        {
+          "id": "seating_and_resting_spaces",
+          "title": "Seating & resting spaces",
+          "weight": 0.058823529411764705,
+          "parameter": {
+            "id": "CN2",
+            "title": "Greenery"
+          },
+          "modes": [],
+          "question": "Which routes offer opportunities to rest, sit, and socialize?",
+          "metric": "",
+          "target": ""
+        },
+        {
+          "id": "crowding_at_peak_hours",
+          "title": "Crowding at peak hours",
+          "weight": 0.058823529411764705,
+          "parameter": {
+            "id": "CN3",
+            "title": "Crowding level"
+          },
+          "modes": [],
+          "question": "Which routes and transit stops experience excessive crowding during peak periods?",
+          "metric": "",
+          "target": ""
+        },
+        {
+          "id": "noise_exposure",
+          "title": "Noise exposure",
+          "weight": 0.058823529411764705,
+          "parameter": {
+            "id": "CN4",
+            "title": "Noise level"
+          },
+          "modes": [],
+          "question": "Which streets experience high noise exposure at night and peak hours?",
+          "metric": "Environmental acoustic sound and noise level at day and night-time (dB)",
+          "target": "Daytime: <60=good; 60-64=moderate; 65-70=moderate-high; 70--74=high; >74=very high; Nighttime: <55=very good; 55-59=good; 60-64=moderate; 65--69=high; >70=very high;"
+        },
+        {
+          "id": "temperature",
+          "title": "Temperature",
+          "weight": 0.058823529411764705,
+          "parameter": {
+            "id": "CN5",
+            "title": "Environmental exposure"
+          },
+          "modes": [
+            "ped",
+            "bike"
+          ],
+          "question": "Does the amount of people using active transport including PT reduce during rainy/ snow/ windy days?",
+          "metric": "",
+          "target": ""
+        },
+        {
+          "id": "air_quality",
+          "title": "Air quality",
+          "weight": 0.058823529411764705,
+          "parameter": {
+            "id": "CN5",
+            "title": "Environmental exposure"
+          },
+          "modes": [
+            "ped",
+            "bike"
+          ],
+          "question": "",
+          "metric": "Concentration of NO2 in the air (µg/m³) *we might have easier data for PM10 and PM2.5/ or even AQL - check source",
+          "target": "<60 (NO2); Check index from Umwelt Bundesamt"
+        },
+        {
+          "id": "rainfall",
+          "title": "Rainfall",
+          "weight": 0.058823529411764705,
+          "parameter": {
+            "id": "CN5",
+            "title": "Environmental exposure"
+          },
+          "modes": [
+            "ped",
+            "bike"
+          ],
+          "question": "",
+          "metric": "Precipitation level across seasons (mm)",
+          "target": ""
+        },
+        {
+          "id": "wind_gusts",
+          "title": "Wind gusts",
+          "weight": 0.058823529411764705,
+          "parameter": {
+            "id": "",
+            "title": "Environmental exposure"
+          },
+          "modes": [
+            "ped",
+            "bike"
+          ],
+          "question": "",
+          "metric": "",
+          "target": ""
+        },
+        {
+          "id": "transit_stop_shelter_coverage",
+          "title": "Transit stop shelter coverage",
+          "weight": 0.058823529411764705,
+          "parameter": {
+            "id": "CN6",
+            "title": "Transit comfort"
+          },
+          "modes": [],
+          "question": "Which transit stops lack weather shelter?",
+          "metric": "",
+          "target": ""
+        },
+        {
+          "id": "transit_stop_seating_availability",
+          "title": "Transit stop seating availability",
+          "weight": 0.058823529411764705,
+          "parameter": {
+            "id": "CN7",
+            "title": "Wait comfort"
+          },
+          "modes": [],
+          "question": "Which transit stops lack adequate seating?",
+          "metric": "",
+          "target": ""
+        },
+        {
+          "id": "transit_wait_time_burden",
+          "title": "Transit wait time burden",
+          "weight": 0.058823529411764705,
+          "parameter": {
+            "id": "CN7",
+            "title": "Wait comfort"
+          },
+          "modes": [],
+          "question": "Are there longer wait times?",
+          "metric": "",
+          "target": ""
+        },
+        {
+          "id": "motor_vehicle_speed",
+          "title": "Motor vehicle speed",
+          "weight": 0.058823529411764705,
+          "parameter": {
+            "id": "",
+            "title": "Traffic stress"
+          },
+          "modes": [
+            "ped",
+            "bike"
+          ],
+          "question": "",
+          "metric": "Average running speed (km/h)",
+          "target": ""
+        },
+        {
+          "id": "motor_vehicle_volume",
+          "title": "Motor vehicle volume",
+          "weight": 0.058823529411764705,
+          "parameter": {
+            "id": "",
+            "title": "Traffic stress"
+          },
+          "modes": [
+            "ped",
+            "bike"
+          ],
+          "question": "",
+          "metric": "Traffic flow alongside pedestrians (vehicles/hour)",
+          "target": ""
+        },
+        {
+          "id": "crossing_distance",
+          "title": "Crossing distance",
+          "weight": 0.058823529411764705,
+          "parameter": {
+            "id": "",
+            "title": "Traffic stress"
+          },
+          "modes": [
+            "ped"
+          ],
+          "question": "",
+          "metric": "Crossing length or number of lanes crossed (m or count)",
+          "target": ""
+        }
+      ]
+    },
+    {
+      "id": "density",
+      "title": "Density",
+      "description": "Land-use/population density driving mobility demand: land-use diversity, mixed-use developments linked to PT, density around transit corridors, changeable-use buildings, public-space utilization, traffic-calming zones.",
+      "kpis": [
+        {
+          "id": "population_density",
+          "title": "Population density",
+          "weight": 0.1111111111111111,
+          "parameter": {
+            "id": "",
+            "title": "Population density"
+          },
+          "modes": [],
+          "question": "How many people live per km² of the neighbourhood?",
+          "metric": "Population per km2",
+          "target": ""
+        },
+        {
+          "id": "population_density_around_transit_corridors",
+          "title": "Population density around transit corridors",
+          "weight": 0.1111111111111111,
+          "parameter": {
+            "id": "",
+            "title": "Population density"
+          },
+          "modes": [
+            "ped"
+          ],
+          "question": "How many residents live within walking distance of public transport stops and stations?",
+          "metric": "Residents per km² within PT stop catchments (bus ≤ 5 min, metro ≤ 15 min walk)",
+          "target": ""
+        },
+        {
+          "id": "building_coverage",
+          "title": "Building coverage (Ground space index)",
+          "weight": 0.1111111111111111,
+          "parameter": {
+            "id": "",
+            "title": "Built density"
+          },
+          "modes": [],
+          "question": "How much of the the neighbourhood is covered by buildings?",
+          "metric": "Built-up area (building footprints) ÷ block area (m²/m²). Neighbourhood: Σ built-up area ÷ neighbourhood area incl. streets",
+          "target": ""
+        },
+        {
+          "id": "destination_activities_index",
+          "title": "Destination/activities index",
+          "weight": 0.1111111111111111,
+          "parameter": {
+            "id": "",
+            "title": "Activity density"
+          },
+          "modes": [],
+          "question": "Where are POIs and activities concentrated?",
+          "metric": "POIs per km², per POI type",
+          "target": ""
+        },
+        {
+          "id": "street_density",
+          "title": "Street density",
+          "weight": 0.1111111111111111,
+          "parameter": {
+            "id": "",
+            "title": "Network density"
+          },
+          "modes": [
+            "ped"
+          ],
+          "question": "Is there enough street network to support movement?",
+          "metric": "Street length per km² (km/km²), share of neighbourhood used for streets (%)",
+          "target": ""
+        },
+        {
+          "id": "road_density_per_type",
+          "title": "Road density per type",
+          "weight": 0.1111111111111111,
+          "parameter": {
+            "id": "",
+            "title": "Network density"
+          },
+          "modes": [
+            "ped"
+          ],
+          "question": "How is the road network distributed across road classes?",
+          "metric": "Road length per km², by road class (km/km²)",
+          "target": ""
+        },
+        {
+          "id": "provision_per_capita_per_poi_type",
+          "title": "Provision per capita per POI type",
+          "weight": 0.1111111111111111,
+          "parameter": {
+            "id": "",
+            "title": "Supply–demand balance"
+          },
+          "modes": [],
+          "question": "Is there enough provision of each POI type for the number of people who can reach it?",
+          "metric": "",
+          "target": ""
+        },
+        {
+          "id": "shared_mobility_supply",
+          "title": "Shared mobility supply",
+          "weight": 0.1111111111111111,
+          "parameter": {
+            "id": "",
+            "title": "Supply–demand balance"
+          },
+          "modes": [],
+          "question": "",
+          "metric": "",
+          "target": ""
+        },
+        {
+          "id": "pt_stops_density",
+          "title": "PT stops density (stops/km²)",
+          "weight": 0.1111111111111111,
+          "parameter": {
+            "id": "",
+            "title": "PT stops availability"
+          },
+          "modes": [
+            "pt"
+          ],
+          "question": "How well-served by public transportation stops and stations (bus, trains, trams, and subway) is the region?",
+          "metric": "Density of public transport stops (bus, tram, train, subway) per square kilometer;",
+          "target": "Balance between accessibility (better in higher densities) and operating speed (faster in lower densities) - for urban areas (rural areas have different targets). 28 to 60 stops/km2;"
+        }
+      ]
+    },
+    {
+      "id": "diversity",
+      "title": "Diversity",
+      "description": "Mode & service variety: service availability in de-centers, PT stop coverage, proximity to PT & shared mobility, shared micromobility count; open questions on modal share and transport density. Data source noted: GTFS.",
+      "kpis": [
+        {
+          "id": "service_richness",
+          "title": "Service richness (Variety)",
+          "weight": 0.14285714285714285,
+          "parameter": {
+            "id": "DiN1",
+            "title": "Service/ Functional Diversity"
+          },
+          "modes": [],
+          "question": "How many distinct POI types are available within their respective proximity thresholds?",
+          "metric": "Share of POI types (n of K) reachable within their threshold (%) = (n ÷ K) × 100",
+          "target": "Highest: all types (100%); High: ≥75%; Medium: 50–75%; Low: <50%"
+        },
+        {
+          "id": "shannon_service_diversity",
+          "title": "Shannon service diversity (Balance)",
+          "weight": 0.14285714285714285,
+          "parameter": {
+            "id": "DiN1",
+            "title": "Service/ Functional Diversity"
+          },
+          "modes": [],
+          "question": "How evenly are reachable individual POIs distributed across the six POI types, or are they dominated by a few?",
+          "metric": "Evenness of coverage across the 6 POI types (0–1)\nNormalised Shannon index (H / H_max)\n−Σ [ (Cⱼ / ΣC) × ln(Cⱼ / ΣC) ] / ln(6)\nCⱼ = Kⱼ reached / Kⱼ total (coverage of POI type j)",
+          "target": ""
+        },
+        {
+          "id": "modal_richness",
+          "title": "Modal richness (Variety)",
+          "weight": 0.14285714285714285,
+          "parameter": {
+            "id": "DiN2",
+            "title": "Mobility Diversity"
+          },
+          "modes": [],
+          "question": "How many distinct mobility modes are available within the neighbourhood?",
+          "metric": "",
+          "target": ""
+        },
+        {
+          "id": "last_mile_connectivtiy_diversity",
+          "title": "Last mile connectivtiy diversity",
+          "weight": 0.14285714285714285,
+          "parameter": {
+            "id": "DiN2",
+            "title": "Mobility Diversity"
+          },
+          "modes": [],
+          "question": "How many different first- and last-mile modal options are available within the neighbourhood?",
+          "metric": "",
+          "target": ""
+        },
+        {
+          "id": "modal_share",
+          "title": "Modal Share",
+          "weight": 0.14285714285714285,
+          "parameter": {
+            "id": "DiN2",
+            "title": "Mobility Diversity"
+          },
+          "modes": [],
+          "question": "",
+          "metric": "",
+          "target": ""
+        },
+        {
+          "id": "intermodality",
+          "title": "Intermodality? (Node degree)",
+          "weight": 0.14285714285714285,
+          "parameter": {
+            "id": "DiN2",
+            "title": "Mobility Diversity"
+          },
+          "modes": [],
+          "question": "",
+          "metric": "",
+          "target": ""
+        },
+        {
+          "id": "entropy",
+          "title": "Entropy (land-use mix)",
+          "weight": 0.14285714285714285,
+          "parameter": {
+            "id": "DiN3",
+            "title": "Landuse Diversity"
+          },
+          "modes": [],
+          "question": "",
+          "metric": "",
+          "target": ""
+        }
+      ]
+    },
+    {
+      "id": "inclusivity",
+      "title": "Inclusivity",
+      "description": "Access for all groups: social equity index, inclusivity in accessing mobility infra, environmental equity index, MaaS accessibility compliance.",
+      "kpis": [
+        {
+          "id": "clear_walking_width",
+          "title": "Clear Walking Width",
+          "weight": 0.08333333333333333,
+          "parameter": {
+            "id": "IN1",
+            "title": "Path Width & Space"
+          },
+          "modes": [
+            "ped"
+          ],
+          "question": "",
+          "metric": "Effective clear footway width vs a wheelchair-passing / two-person minimum (DIN 18040-3).",
+          "target": ""
+        },
+        {
+          "id": "longitudinal_gradient",
+          "title": "Longitudinal Gradient (steepness)",
+          "weight": 0.08333333333333333,
+          "parameter": {
+            "id": "IN2",
+            "title": "Gradient"
+          },
+          "modes": [
+            "ped"
+          ],
+          "question": "",
+          "metric": "Longitudinal slope (%) against DIN 18040 ramp/assistance limits.",
+          "target": ""
+        },
+        {
+          "id": "signal_crossing_time",
+          "title": "Signal crossing time",
+          "weight": 0.08333333333333333,
+          "parameter": {
+            "id": "IN2",
+            "title": "Crossing"
+          },
+          "modes": [
+            "ped"
+          ],
+          "question": "",
+          "metric": "Whether green phases are long enough for slow walkers (RiLSA 2015).",
+          "target": ""
+        },
+        {
+          "id": "kerb_design_at_crossings",
+          "title": "Kerb design at crossings",
+          "weight": 0.08333333333333333,
+          "parameter": {
+            "id": "IN3",
+            "title": "Crossing"
+          },
+          "modes": [
+            "ped"
+          ],
+          "question": "",
+          "metric": "Whether kerbs block wheeled users or give blind users a detectable edge.",
+          "target": ""
+        },
+        {
+          "id": "temporary_barriers",
+          "title": "Temporary barriers",
+          "weight": 0.08333333333333333,
+          "parameter": {
+            "id": "IN4",
+            "title": "Step-free Routes"
+          },
+          "modes": [
+            "ped"
+          ],
+          "question": "",
+          "metric": "Construction / temporary obstructions that interrupt a step-free path.",
+          "target": ""
+        },
+        {
+          "id": "levels_and_steps_changes",
+          "title": "Levels and steps changes",
+          "weight": 0.08333333333333333,
+          "parameter": {
+            "id": "IN4",
+            "title": "Step-free Routes"
+          },
+          "modes": [
+            "ped"
+          ],
+          "question": "",
+          "metric": "Steps or abrupt level changes along a route.",
+          "target": ""
+        },
+        {
+          "id": "lift_availability",
+          "title": "Lift Availability",
+          "weight": 0.08333333333333333,
+          "parameter": {
+            "id": "IN5",
+            "title": "PT Access"
+          },
+          "modes": [
+            "ped",
+            "pt"
+          ],
+          "question": "",
+          "metric": "Whether step-free access hinges on a single lift, and how reliable it is.",
+          "target": ""
+        },
+        {
+          "id": "step_free_pt_stops",
+          "title": "Step-free PT Stops",
+          "weight": 0.08333333333333333,
+          "parameter": {
+            "id": "IN5",
+            "title": "PT Access"
+          },
+          "modes": [
+            "ped",
+            "pt"
+          ],
+          "question": "",
+          "metric": "Which stops / stations are usable without steps (lift, ramp, level boarding).",
+          "target": ""
+        },
+        {
+          "id": "seating_spacing_on_main_routes",
+          "title": "Seating spacing on main routes",
+          "weight": 0.08333333333333333,
+          "parameter": {
+            "id": "IN6",
+            "title": "Resting & Facilities"
+          },
+          "modes": [
+            "ped"
+          ],
+          "question": "",
+          "metric": "Maximum distance between benches for limited-stamina users.",
+          "target": ""
+        },
+        {
+          "id": "surface_material",
+          "title": "Surface Material",
+          "weight": 0.08333333333333333,
+          "parameter": {
+            "id": "IN7",
+            "title": "Surface"
+          },
+          "modes": [
+            "ped"
+          ],
+          "question": "",
+          "metric": "Which surface materials hinder a wheelchair or walker.",
+          "target": ""
+        },
+        {
+          "id": "tactile_guidance_system",
+          "title": "Tactile guidance system",
+          "weight": 0.08333333333333333,
+          "parameter": {
+            "id": "IN8",
+            "title": "Orientation & guidance"
+          },
+          "modes": [
+            "ped"
+          ],
+          "question": "",
+          "metric": "Continuous tactile guiding strips leading to decision points (DIN 32984).",
+          "target": ""
+        },
+        {
+          "id": "barrier_free_reachable_services",
+          "title": "Barrier-free reachable services",
+          "weight": 0.08333333333333333,
+          "parameter": {
+            "id": "IN10",
+            "title": "Accessible essential services"
+          },
+          "modes": [
+            "ped"
+          ],
+          "question": "",
+          "metric": "Of the daily services reachable within the XmC threshold, how many are actually barrier-free.",
+          "target": ""
+        }
+      ]
+    }
+  ],
+  "use_cases": [
+    {
+      "id": "cycling",
+      "title": "Enhancing Cycling Infrastructure",
+      "available": true,
+      "mode": "bike",
+      "indices": [
+        "safety",
+        "proximity"
+      ],
+      "triggered_by": [
+        "safety_classification",
+        "safety_lane_width",
+        "safety_directionality",
+        "safety_pavement_material",
+        "safety_pavement_friction"
+      ],
+      "simulation_model": "hamburg-bike-abm"
+    },
+    {
+      "id": "pedestrian",
+      "title": "Enhancing Pedestrian Infrastructure",
+      "available": false,
+      "mode": "ped",
+      "indices": [
+        "safety",
+        "comfort",
+        "inclusivity"
+      ],
+      "triggered_by": [
+        "safety_dark_gap",
+        "safety_protected_crossings",
+        "comfort_pedestrian_path_usable_width",
+        "comfort_crossing_distance",
+        "inclusivity_clear_walking_width"
+      ],
+      "simulation_model": null
+    },
+    {
+      "id": "public_transport",
+      "title": "Improving Public Transport Access",
+      "available": false,
+      "mode": "pt",
+      "indices": [
+        "proximity",
+        "density",
+        "inclusivity"
+      ],
+      "triggered_by": [
+        "proximity_pt_pois_5min",
+        "proximity_pt_pois_15min",
+        "comfort_transit_wait_time_burden",
+        "inclusivity_step_free_pt_stops"
+      ],
+      "simulation_model": null
+    }
+  ]
+}

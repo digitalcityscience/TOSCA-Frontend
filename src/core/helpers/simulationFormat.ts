@@ -82,6 +82,20 @@ function formatSigned(value: number, locale: string): string {
     return `${value > 0 ? "+" : "−"}${text}`;
 }
 
+/** Change per metric both runs report: `delta = candidate − baseline`, `delta_percent` null for a zero baseline. */
+export function kpiChanges(baseline: Record<string, number>, candidate: Record<string, number>): SimulationKpiChange[] {
+    return Object.keys(candidate).filter((metric) => metric in baseline).map((metric) => {
+        const delta = candidate[metric] - baseline[metric];
+        return {
+            metric,
+            baseline: baseline[metric],
+            candidate: candidate[metric],
+            delta,
+            delta_percent: baseline[metric] === 0 ? null : (delta / baseline[metric]) * 100,
+        };
+    });
+}
+
 /** KPI changes of a comparison as display rows, in the order the backend sends them. */
 export function simulationKpiChangeRows(changes: SimulationKpiChange[], locale: string): SimulationKpiChangeRow[] {
     return changes.map((change) => {

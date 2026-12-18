@@ -110,6 +110,19 @@ const leftItems = computed<FrameItem[]>(() => ([
             await router.push({ name: "geosimulation-list" })
         },
     },
+    {
+        id: "xmc",
+        feature: "xmc",
+        label: t("map.sideFrame.xmc"),
+        icon: "i-lucide-bike",
+        action: async () => {
+            if (route.name === "xmc") {
+                toggleSlideoverSidebar("xmc")
+                return
+            }
+            await router.push({ name: "xmc" })
+        },
+    },
 ] satisfies FrameItem[]).filter((item) => item.feature === undefined || isFeatureEnabled(item.feature)))
 
 const rightItems = computed<FrameItem[]>(() => [

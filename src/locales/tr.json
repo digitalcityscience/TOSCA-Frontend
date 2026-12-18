@@ -93,7 +93,8 @@
       "geostories": "Coğrafi Hikâyeler",
       "urbanStories": "Kent Hikâyeleri",
       "layers": "Katmanlar",
-      "geosimulations": "Simülasyonlar"
+      "geosimulations": "Simülasyonlar",
+      "xmc": "XmC"
     },
     "basemap": {
       "inHouseBright": "OSM Bright",
@@ -939,7 +940,12 @@
         "members": "Bu simülasyonu yalnızca {organization} üyeleri çalıştırabilir.",
         "editors": "Bu simülasyonu yalnızca {organization} editörleri çalıştırabilir.",
         "notAllowed": "Bu simülasyonu çalıştıramazsınız."
-      }
+      },
+      "editsTitle": "Ağ değişiklikleri",
+      "editsHelp": "Modeli {seed} tohumuyla (veya sizin tohumunuzla) iki kez çalıştırır: yukarıdaki değişiklikler olmadan ve olarak, sonra farkı gösterir.",
+      "editsCompare": "Değişiklikler olmadan ve ile çalıştır",
+      "baseline": "temel",
+      "setPerType": "Tür başına sayıyı belirle"
     },
     "progress": {
       "queued": "Simülasyon sunucusu bekleniyor…",
@@ -961,6 +967,18 @@
       "trips": "Oynatma",
       "table": "Tablo",
       "image": "Görsel"
+    },
+    "change": {
+      "title": "Temel çalıştırmaya göre değişim",
+      "baselineFailed": "Temel çalıştırma başarısız oldu, değişim gösterilemiyor.",
+      "waiting": "Temel çalıştırma bekleniyor…",
+      "safety": "Bisiklet güvenliği",
+      "stored": "Bölgenin kayıtlı Güvenlik puanı: {score}",
+      "simulated": "Simüle edilen bisiklet güvenliği puanı: önce {baseline}, sonra {candidate}",
+      "noChange": "Değişiklik yok",
+      "noSafety": "Bu çalıştırma bisiklet güvenliği puanı bildirmiyor.",
+      "baselineLayers": "Temel harita katmanları",
+      "rerun": "Sokakları değiştir ve yeniden çalıştır"
     }
   },
   "mapInput": {
@@ -1020,5 +1038,151 @@
       "areaOutsideStudy": "Düzenleme alanı çalışma alanının içinde olmalı. Yeniden çizin."
     },
     "outsideStudyArea": "Çalışma alanının içine tıklayın."
+  },
+  "xmc": {
+    "title": "XmC",
+    "useCase": "Kullanım senaryosu",
+    "backToOverview": "Genel bakışa dön",
+    "startUseCase": "Senaryoyu başlat",
+    "comingSoon": "Yakında",
+    "comingSoonDetail": "\"{name}\" henüz kullanılamıyor.",
+    "unavailable": "XmC puanları şu anda kullanılamıyor.",
+    "intro": "Seçmek için haritada istatistik birimlerine tıklayın. Seçene kadar puanlar tüm birimlerin ortalamasıdır.",
+    "bands": "Puan aralıkları",
+    "band": {
+      "low": "Düşük (40 altı)",
+      "moderate": "Orta (40 ile 64)",
+      "good": "İyi (65 ve üzeri)"
+    },
+    "bandCount": {
+      "low": "{count} düşük",
+      "moderate": "{count} orta",
+      "good": "{count} iyi"
+    },
+    "hoverUnit": "{name}: XmC {score}",
+    "city": "Hamburg'un tüm {count} istatistik birimi",
+    "selected": "Seçili birimler: {count}",
+    "clear": "Seçimi temizle",
+    "stadtteile": "Stadtteil: {names}",
+    "bezirke": "Bezirk: {names}",
+    "scorecard": "XmC karnesi",
+    "xmcScore": "XmC puanı",
+    "checkedCount": "{total} endeksten {count} tanesi sayılıyor",
+    "colorBy": "Haritayı {name} ile renklendir",
+    "indices": "Endeksler ve KPI'lar",
+    "includeIndex": "{name} XmC puanına dahil edilsin",
+    "pickHint": "Haritayı renklendirmek için bir endeks veya KPI adına tıklayın. Seçimi kaldırmak için birime yeniden tıklayın.",
+    "expand": "{name} KPI'larını göster",
+    "collapse": "{name} KPI'larını gizle",
+    "noScore": "veri yok",
+    "allGood": "Seçimin tüm KPI'ları iyi aralıkta.",
+    "recommended": "Önerilen kullanım senaryoları",
+    "triggeredBy": "Senaryoyu tetikleyen zayıf KPI'lar",
+    "steps": {
+      "label": "Senaryo adımları",
+      "diagnose": "Teşhis",
+      "choose": "Seçim",
+      "setup": "Kurulum",
+      "baseline": "Başlangıç",
+      "fix": "Düzeltme",
+      "compare": "Karşılaştırma",
+      "index": "Endeks"
+    },
+    "back": "Geri",
+    "pinned": "Bu senaryoyu tetikleyen KPI'lar",
+    "pinnedWeak": "Düşük veya orta",
+    "setupTitle": "Simülasyonu kur",
+    "simulationUnavailable": "Bu kullanım senaryosunun simülasyonu kullanılamıyor.",
+    "backToXmc": "XmC'ye dön",
+    "run": {
+      "running": "Simülasyon çalışıyor. Bir iki dakika sürer.",
+      "failed": "Simülasyon başarısız oldu.",
+      "failedUnknown": "Çalıştırıcı bir neden bildirmedi.",
+      "backToSetup": "Kuruluma dön"
+    },
+    "baseline": {
+      "avoided": "Bisikletlilerin kaçındığı sokaklar, km",
+      "noAvoided": "Kaçınılan sokak yok.",
+      "noRoute": "Rotası olmayan bisikletliler",
+      "figures": "Temel göstergeler",
+      "toFix": "Sokakları düzelt",
+      "layers": "Harita katmanları"
+    },
+    "reason": {
+      "too_narrow": "Bisiklet için fazla dar",
+      "surface": "Kötü yüzey",
+      "mixed_traffic": "Karışık trafik",
+      "crossing": "Zor geçiş",
+      "obstacle": "Engel",
+      "construction": "İnşaat alanı"
+    },
+    "figure": {
+      "protected_share": "Korumalı altyapıda",
+      "smooth_share": "Düz yüzeyde",
+      "reach_5min_share": "5 dk içinde hedefe ulaşan bisikletliler",
+      "reach_15min_share": "15 dk içinde hedefe ulaşan bisikletliler",
+      "avoided_km": "Kaçınılan sokaklar",
+      "mean_detour_factor": "Ortalama dolambaç (seçilen / en kısa)",
+      "mean_ride_minutes": "Ortalama sürüş süresi",
+      "unreachable_trips": "Rotası olmayan bisikletliler",
+      "cycling_safety_score": "Bisiklet güvenlik puanı",
+      "avoidedKmReason": "Kaçınılan: {reason}"
+    },
+    "fix": {
+      "hint": "Haritada kaçınılan bir sokağa tıklayın ya da aşağıdan seçin. Sonra yüzeyini, genişliğini ya da bisiklet altyapısını belirleyin.",
+      "list": "Görünümdeki kaçınılan sokaklar, en çok kaybedilen yolculuk önce",
+      "listEmpty": "Listelemek için kaçınılan sokaklara yakınlaştırın.",
+      "tripsLost": "{count} yolculuk kaybı",
+      "unnamed": "Adsız sokak",
+      "editing": "{name} sokağını değiştir",
+      "add": "Değişikliklere ekle",
+      "changes": "Bekleyen değişiklikler",
+      "none": "Henüz değişiklik yok.",
+      "remove": "{name} değişikliğini kaldır",
+      "tooLarge": "Değiştirilen sokaklar {area} km² kaplıyor. Bir çalıştırma en çok {limit} km² değiştirebilir. Birbirine daha yakın sokakları düzeltin.",
+      "rerun": "Değişikliklerle yeniden çalıştır",
+      "failed": "Yeniden çalıştırma başarısız oldu.",
+      "attributesOnly": "Yalnızca yüzey, genişlik ve bisiklet altyapısı; sokakların şekli değişmez."
+    },
+    "compare": {
+      "title": "Değişikliklerden önce ve sonra",
+      "metric": "Gösterge",
+      "before": "Önce",
+      "after": "Sonra",
+      "change": "Değişim",
+      "better": "Daha iyi",
+      "worse": "Daha kötü",
+      "same": "Değişmedi",
+      "none": "Bu çalıştırmanın önce ve sonra göstergeleri yok.",
+      "layers": "Harita katmanları",
+      "outline": "Değişen sokakları çerçevele",
+      "toIndex": "Endeksi göster"
+    },
+    "index": {
+      "title": "Endeks önce ve sonra",
+      "kpis": "Değişen KPI'lar",
+      "noMove": "Kullanım senaryosunun hiçbir KPI'ı değişmedi.",
+      "tryAnother": "Başka bir düzeltme dene",
+      "copyLink": "Paylaşım bağlantısını kopyala",
+      "copied": "Bağlantı kopyalandı",
+      "copiedDetail": "Çalıştırmayı okuma yetkisi olan herkes açabilir.",
+      "finish": "Bitir",
+      "compare": "Karşılaştırmayı göster",
+      "unreadable": "Bu çalıştırma okunamıyor. Özel olabilir, silinmiş olabilir veya bağlantı yanlış olabilir.",
+      "noChanges": "Bu çalıştırmada sokak değişikliği yok, bu yüzden önce ve sonra yok.",
+      "noUnits": "Bağlantı yüklenebilen bir istatistik birimi belirtmiyor; puanlar tüm birimlerin ortalamasıdır.",
+      "sharedNote": "Simüle edilen KPI'lar çalıştırmadan, diğerleri XmC katmanının şimdiki halinden gelir; bu yüzden endeks yazarın gördüğünden farklı olabilir.",
+      "readOnly": "Paylaşım bağlantısından açıldı: salt okunur."
+    },
+    "solutions": {
+      "title": "Çözümler yan yana",
+      "solution": "Çözüm {n}",
+      "places": "Yer: {ids} | Yerler: {ids}",
+      "streets": "{count} sokak değiştirildi | {count} sokak değiştirildi",
+      "shown": "Şimdi gösteriliyor",
+      "show": "Bu çözümü göster",
+      "remove": "{name} çözümünü kaldır",
+      "notComparable": "Aynı yerler için bazı çözümler farklı ayarlarla çalıştırıldı; bu yüzden değerleri doğrudan karşılaştırılamaz."
+    }
   }
 }

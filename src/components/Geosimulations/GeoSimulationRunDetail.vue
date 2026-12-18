@@ -5,6 +5,7 @@
         <UAlert v-else-if="failed" color="error" variant="subtle" icon="i-lucide-circle-alert" :title="t('geosimulations.runUnavailable')" />
 
         <template v-else-if="run">
+            <UButton v-if="fromXmc" class="w-fit" size="sm" color="neutral" variant="outline" icon="i-lucide-arrow-left" :label="t('xmc.backToXmc')" :to="{ name: 'xmc' }" />
             <div class="grid gap-1">
                 <p class="text-xs font-medium uppercase tracking-wide text-muted">{{ run.model.title }}</p>
                 <h2 class="text-xl font-semibold leading-tight text-highlighted">{{ run.title }}</h2>
@@ -53,6 +54,8 @@
                 </dl>
             </section>
 
+            <SimulationRunChange v-if="baselineId && run.execution_state === 'succeeded'" :candidate="run" :baseline-id="baselineId" />
+
             <SimulationReplayPanel v-if="tripsOutput" :key="run.id" :run="run" :output="tripsOutput" />
 
             <SimulationMapLayerList v-if="mapOutputs.length > 0" :owner="run" :outputs="mapOutputs" />
@@ -89,6 +92,17 @@
                 </ul>
             </section>
 
+            <UButton
+                v-if="run.model.readable !== false"
+                class="w-fit"
+                size="sm"
+                color="neutral"
+                variant="outline"
+                icon="i-lucide-pencil-ruler"
+                :label="t('geosimulations.change.rerun')"
+                :to="{ name: 'geosimulation-new-run', params: { modelId: run.model.id }, query: fromXmc ? { from: 'xmc' } : {} }"
+            />
+
             <details class="parameters">
                 <summary class="cursor-pointer text-sm font-semibold text-highlighted">{{ t("geosimulations.parameters") }}</summary>
                 <dl class="parameter-list">
@@ -115,6 +129,7 @@ import { useRoute } from "vue-router";
 import EditorJsReadonly from "@components/Base/EditorJsReadonly.vue";
 import SimulationReplayPanel from "./SimulationReplayPanel.vue";
 import SimulationMapLayerList from "./SimulationMapLayerList.vue";
+import SimulationRunChange from "./SimulationRunChange.vue";
 import SimulationOutputView from "./SimulationOutputView.vue";
 import { useMapStore } from "@store/map";
 import {
@@ -163,6 +178,10 @@ const now = ref(Date.now());
 
 const inProgress = computed(() => run.value !== undefined && isRunInProgress(run.value.execution_state));
 const reused = computed(() => route.query.reused === "1");
+/** Opened from the XmC stepper: offer the way back. */
+const fromXmc = computed(() => route.query.from === "xmc");
+/** Set by the run form's with/without-changes rerun: the run this one is compared with. */
+const baselineId = computed(() => typeof route.query.baseline === "string" ? route.query.baseline : undefined);
 const simulatedTime = computed(() => (run.value ? formatSimulatedTime(run.value.time, locale.value) : ""));
 const elapsed = computed(() => {
     const since = run.value?.execution?.started_at ?? run.value?.created_at;

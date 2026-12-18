@@ -54,7 +54,7 @@ Set the first three together or leave all three unset. Unset turns sign-in off a
 
 | Variable | Required | Default | Meaning |
 |---|---|---|---|
-| `VITE_ENABLED_FEATURES` | No | All features except the opt-in ones | Comma-separated feature ids: `datastores`, `events`, `geostories`, `urbanStories`, `geosimulations`, `geosimulation-runs`. The opt-in ids `urbanStories` and `geosimulation-runs` are on only when listed. An unknown id stops the app at start with an error. |
+| `VITE_ENABLED_FEATURES` | No | All features except the opt-in ones | Comma-separated feature ids: `datastores`, `events`, `geostories`, `urbanStories`, `geosimulations`, `geosimulation-runs`, `xmc`. The opt-in ids `urbanStories`, `geosimulation-runs` and `xmc` are on only when listed. An unknown id stops the app at start with an error. |
 | `VITE_APP_BRAND_NAME` | No | `TOSCA` | Name shown in the app header. |
 | `VITE_BASE_URL` | No | `/` | Base path of the router. The container accepts only `/` or unset. |
 

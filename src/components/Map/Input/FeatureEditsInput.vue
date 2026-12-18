@@ -83,7 +83,7 @@
  * delete features, connect two end points with a new line, or remove a node
  * (delete the lines ending there). Each edit can be undone.
  */
-import { computed, reactive, ref, toRef, watch } from "vue";
+import { computed, onMounted, reactive, ref, toRef, watch } from "vue";
 import { useI18n } from "vue-i18n";
 import type { MapMouseEvent } from "maplibre-gl";
 import bbox from "@turf/bbox";
@@ -125,7 +125,9 @@ const props = withDefaults(defineProps<{
     minZoom?: number;
     /** The edit area must lie inside it. */
     studyArea?: AreaGeometry;
-}>(), { layer: undefined, maxEdits: 500, maxAreaKm2: 4, minZoom: 15, studyArea: undefined });
+    /** Edit area to start with (the selected XmC Stadtteil); used only when it meets the size and study area limits. */
+    initialArea?: Bbox;
+}>(), { layer: undefined, maxEdits: 500, maxAreaKm2: 4, minZoom: 15, studyArea: undefined, initialArea: undefined });
 const emit = defineEmits<{ "update:modelValue": [value: ParameterValue] }>();
 const { t, locale } = useI18n();
 const mapStore = useMapStore();
@@ -186,6 +188,14 @@ watch(() => props.modelValue, (value) => {
         selected.value = undefined;
         tool.stop();
     }
+});
+
+onMounted(() => {
+    const box = props.initialArea;
+    if (box === undefined || area.value !== undefined || bboxAreaKm2(box) > props.maxAreaKm2) return;
+    if (props.studyArea !== undefined && !insideArea(bboxPolygon(box), props.studyArea)) return;
+    area.value = box;
+    emitValue();
 });
 
 function addEdit(edit: FeatureEdit): boolean {

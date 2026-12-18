@@ -9,7 +9,7 @@ import { type AreaGeometry, areaKm2, bboxAreaKm2, bboxContains, bboxPolygon, bbo
 
 export type ParameterFieldKind =
     | "integer" | "number" | "enum" | "boolean" | "date" | "text"
-    | "date-time" | "list" | "geometry" | "feature-collection" | "bbox" | "feature-select" | "feature-edits";
+    | "date-time" | "list" | "geometry" | "feature-collection" | "bbox" | "feature-select" | "feature-edits" | "number-map";
 export type ParameterValue = string | number | boolean | null | Array<string | number> | Record<string, unknown>;
 
 /** `x-ui` of an input's schema (profile 1); every key is optional. */
@@ -50,6 +50,9 @@ export interface ParameterField {
     minZoom?: number;
     /** The study area (a `bbox` or polygon `geometry` input); shown first. */
     role?: "study-area";
+    /** `number-map`: the named numbers, and the schema default the form offers when the user chooses to set them. */
+    entries?: Array<{ key: string; title: string; minimum?: number }>;
+    default?: Record<string, number>;
 }
 
 export type ParameterProblem =
@@ -82,6 +85,8 @@ interface PropertySchema {
     maximum?: number;
     format?: string;
     items?: PropertySchema;
+    properties?: Record<string, PropertySchema>;
+    default?: unknown;
     "x-ui"?: ParameterUi;
 }
 
@@ -126,6 +131,8 @@ export function kindOf(property: PropertySchema): ParameterFieldKind | undefined
     if (type === "number") return "number";
     if (type === "boolean") return "boolean";
     if (type === "string") return "text";
+    // An object of named numbers (cyclists per bike type): shown as a switch and one number per name.
+    if (type === "object" && property.properties !== undefined && Object.values(property.properties).every((entry) => ["integer", "number"].includes(typeOf(entry) ?? ""))) return "number-map";
     if (type === "array" && property.items !== undefined) {
         if (Array.isArray(property.items.enum) || SCALAR_TYPES.includes(typeOf(property.items) ?? "")) return "list";
     }
@@ -146,6 +153,10 @@ function profileKeys(kind: ParameterFieldKind, property: PropertySchema): Partia
     if (kind === "feature-select" || kind === "feature-edits") {
         keys.layer = ui.layer ?? "";
         keys.minZoom = ui.minZoom ?? PROFILE_LIMITS.minZoom;
+    }
+    if (kind === "number-map") {
+        keys.entries = Object.entries(property.properties ?? {}).map(([key, entry]) => ({ key, title: entry.title ?? humanize(key), ...(typeof entry.minimum === "number" ? { minimum: entry.minimum } : {}) }));
+        if (isRecord(property.default)) keys.default = property.default as Record<string, number>;
     }
     if (kind === "feature-select") keys.maxItems = ui.maxItems ?? PROFILE_LIMITS.maxItems;
     if (ui.role === "study-area" && (kind === "bbox" || kind === "geometry")) {
@@ -213,12 +224,14 @@ export function fieldGroups(fields: ParameterField[]): Array<{ group: string; fi
     return [...groups].map(([group, members]) => ({ group, fields: members }));
 }
 
-/** Start values: the model's defaults, else empty (booleans false). */
+/** Start values: the model's defaults, else empty (booleans false; a `number-map` is unset). */
 export function initialParameterValues(
     fields: ParameterField[],
     defaults: Record<string, unknown> | null | undefined
 ): Record<string, ParameterValue> {
     return Object.fromEntries(fields.map((field) => {
+        // A number-map left unset is not sent: its default would override the total it complements (`bike_counts` over `agents`).
+        if (field.kind === "number-map") return [field.name, null];
         const value = defaults?.[field.name];
         if (value !== undefined) return [field.name, value as ParameterValue];
         return [field.name, field.kind === "boolean" ? false : null];
@@ -288,6 +301,8 @@ function kindProblem(field: ParameterField, value: ParameterValue, layers: Recor
             const limit = field.maxItems ?? PROFILE_LIMITS.maxItems;
             return value.length > limit ? { code: "maxItems", limit } : undefined;
         }
+        case "number-map":
+            return isRecord(value) && Object.values(value).every((item) => typeof item === "number" && Number.isFinite(item) && item >= 0) ? undefined : { code: "number" };
         case "feature-edits":
             return changeSetProblem(field, value, layers[field.layer ?? ""], study);
         default:
